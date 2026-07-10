@@ -1,5 +1,5 @@
 import type { Request, Response, NextFunction } from "express";
-import { AppError } from "../utils/AppErrors";
+import { AppError } from "../utils/AppError";
 
 const isProd = process.env.NODE_ENV === "production";
 
