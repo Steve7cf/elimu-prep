@@ -26,6 +26,10 @@ export const protect = catchAsync(
 
     const token = authHeader.split(" ")[1];
 
+    if (!token) {
+      return next(new AppError("Invalid authorization header", 401));
+    }
+
     let decoded;
     try {
       decoded = verifyAccessToken(token);
