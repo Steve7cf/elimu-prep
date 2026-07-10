@@ -1,4 +1,3 @@
-GET http://localhost:5000/api/
 
 ### Health check
 GET http://localhost:5000/api/health
@@ -33,4 +32,4 @@ POST http://localhost:5000/api/auth/logout
 ### Logout all devices
 # Paste the accessToken from the login response below manually
 POST http://localhost:5000/api/auth/logout-all
-Authorization: Bearer PASTE_ACCESS_TOKEN_HERE
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhNTBlNzAxZDA1M2QxZTljZmU3ZDE2MiIsInJvbGUiOiJzdHVkZW50IiwiaWF0IjoxNzgzNjg4MjQyLCJleHAiOjE3ODM2ODkxNDJ9.szHK9C29kI7kGKD81G6dFxKrKQoq5Unv3HOU483B7ao
