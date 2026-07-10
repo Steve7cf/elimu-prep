@@ -1,0 +1,24 @@
+{
+  "name": "elimu-prep",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "server": "cd backend && pnpm dev",
+    "frontend": "cd frontend && pnpm dev"
+  },
+  "keywords": [
+    "fronted",
+    "backend"
+  ],
+  "author": "",
+  "license": "ISC",
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "^11.8.0",
+      "onFail": "download"
+    }
+  },
+  "type": "module"
+}
