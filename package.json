@@ -7,7 +7,10 @@
     "server": "cd backend && pnpm dev",
     "frontend": "cd frontend && pnpm dev"
   },
-  "keywords": [],
+  "keywords": [
+    "fronted",
+    "backend"
+  ],
   "author": "",
   "license": "ISC",
   "devEngines": {
