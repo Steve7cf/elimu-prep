@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "server": "cd backend && pnpm dev",
-    "fronted": "cd fronted && pnpm dev"
+    "frontend": "cd frontend && pnpm dev"
   },
   "keywords": [],
   "author": "",
