@@ -1,4 +1,5 @@
-import jwt, { type SignOptions } from "jsonwebtoken";
+import jwt from "jsonwebtoken";
+import type { SignOptions } from "jsonwebtoken";
 
 interface AccessPayload {
   id: string;
@@ -10,27 +11,32 @@ interface RefreshPayload {
   tokenVersion: number;
 }
 
-const ACCESS_SECRET = process.env.JWT_SECRET as string;
-const REFRESH_SECRET = process.env.JWT_REFRESH_SECRET as string;
-const ACCESS_EXPIRES_IN = (process.env.JWT_EXPIRES_IN ||
-  "15m") as SignOptions["expiresIn"];
-const REFRESH_EXPIRES_IN = (process.env.JWT_REFRESH_EXPIRES_IN ||
-  "7d") as SignOptions["expiresIn"];
+export const signAccessToken = (payload: AccessPayload) => {
+  const secret = process.env.JWT_SECRET as string;
+  const expiresIn = (process.env.JWT_EXPIRES_IN ||
+    "15m") as SignOptions["expiresIn"];
+  return jwt.sign(payload, secret, { expiresIn });
+};
 
-export const signAccessToken = (payload: AccessPayload) =>
-  jwt.sign(payload, ACCESS_SECRET, { expiresIn: ACCESS_EXPIRES_IN });
+export const signRefreshToken = (payload: RefreshPayload) => {
+  const secret = process.env.JWT_REFRESH_SECRET as string;
+  const expiresIn = (process.env.JWT_REFRESH_EXPIRES_IN ||
+    "7d") as SignOptions["expiresIn"];
+  return jwt.sign(payload, secret, { expiresIn });
+};
 
-export const signRefreshToken = (payload: RefreshPayload) =>
-  jwt.sign(payload, REFRESH_SECRET, { expiresIn: REFRESH_EXPIRES_IN });
-
-export const verifyAccessToken = (token: string) =>
-  jwt.verify(token, ACCESS_SECRET) as AccessPayload & {
+export const verifyAccessToken = (token: string) => {
+  const secret = process.env.JWT_SECRET as string;
+  return jwt.verify(token, secret) as AccessPayload & {
     iat: number;
     exp: number;
   };
+};
 
-export const verifyRefreshToken = (token: string) =>
-  jwt.verify(token, REFRESH_SECRET) as RefreshPayload & {
+export const verifyRefreshToken = (token: string) => {
+  const secret = process.env.JWT_REFRESH_SECRET as string;
+  return jwt.verify(token, secret) as RefreshPayload & {
     iat: number;
     exp: number;
   };
+};

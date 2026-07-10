@@ -42,22 +42,20 @@ const userSchema = new Schema<IUser>(
   { timestamps: true },
 );
 
-userSchema.index({ email: 1 }, { unique: true });
 userSchema.index({ institution: 1, role: 1 });
 
-userSchema.pre("save", async function (next) {
-  if (!this.isModified("password")) return next();
+userSchema.pre("save", async function (this: IUser) {
+  if (!this.isModified("password")) return;
   const salt = await bcrypt.genSalt(12);
   this.password = await bcrypt.hash(this.password, salt);
-  next();
 });
 
-userSchema.methods.comparePassword = function (candidate: string) {
+userSchema.methods.comparePassword = function (this: IUser, candidate: string) {
   return bcrypt.compare(candidate, this.password);
 };
 
 userSchema.set("toJSON", {
-  transform: (_doc, ret) => {
+  transform: (_doc, ret: any) => {
     delete ret.password;
     delete ret.__v;
     return ret;

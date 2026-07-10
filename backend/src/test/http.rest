@@ -1,0 +1,36 @@
+GET http://localhost:5000/api/
+
+### Health check
+GET http://localhost:5000/api/health
+
+### Register
+POST http://localhost:5000/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "Steve Chacha",
+  "email": "steve@kiut.ac.tz",
+  "password": "SecurePass123",
+  "institution": "KIUT",
+  "role": "student"
+}
+
+### Login
+POST http://localhost:5000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "steve@kiut.ac.tz",
+  "password": "SecurePass123"
+}
+
+### Refresh token
+POST http://localhost:5000/api/auth/refresh
+
+### Logout
+POST http://localhost:5000/api/auth/logout
+
+### Logout all devices
+# Paste the accessToken from the login response below manually
+POST http://localhost:5000/api/auth/logout-all
+Authorization: Bearer PASTE_ACCESS_TOKEN_HERE
