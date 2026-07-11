@@ -5,7 +5,10 @@ import {
   signRefreshToken,
   verifyRefreshToken,
 } from "../utils/jwt.js";
-import type { RegisterInput, LoginInput } from "../validator/auth.validator.js";
+import type {
+  RegisterInput,
+  LoginInput,
+} from "../validators/auth.validator.js";
 
 export const registerUser = async (input: RegisterInput) => {
   const existing = await User.findOne({ email: input.email });

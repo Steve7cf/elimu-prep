@@ -15,6 +15,7 @@ import {
   notFoundHandler,
 } from "./middleware/error.middleware.js";
 import authRoutes from "./routes/auth.routes.js";
+import courseRoutes from "./routes/course.routes.js";
 
 const REQUIRED_ENV = [
   "MONGODB_URI",
@@ -71,11 +72,12 @@ app.use(compression());
 app.use(morgan(isProd ? "combined" : "dev"));
 app.use(globalLimiter);
 
-app.use("/api/auth", authRoutes);
-
+// routes
 app.get("/api/health", (req: Request, res: Response) => {
   res.json({ status: "ok", message: "Elimu Prep API running" });
 });
+app.use("/api/auth", authRoutes);
+app.use("/api/courses", courseRoutes);
 
 app.use(notFoundHandler);
 app.use(globalErrorHandler);

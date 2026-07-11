@@ -8,7 +8,7 @@ import {
 } from "../controllers/auth.controller.js";
 import { validate } from "../middleware/validate.middleware.js";
 import { protect } from "../middleware/auth.middleware.js";
-import { registerSchema, loginSchema } from "../validator/auth.validator.js";
+import { registerSchema, loginSchema } from "../validators/auth.validator.js";
 import { authLimiter } from "../middleware/rateLimit.middleware.js";
 
 const router = Router();
