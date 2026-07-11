@@ -1,0 +1,90 @@
+import { User } from "../models/User.model.js";
+import { AppError } from "../utils/AppError.js";
+import {
+  signAccessToken,
+  signRefreshToken,
+  verifyRefreshToken,
+} from "../utils/jwt.js";
+import type {
+  RegisterInput,
+  LoginInput,
+} from "../validators/auth.validator.js";
+
+export const registerUser = async (input: RegisterInput) => {
+  const existing = await User.findOne({ email: input.email });
+  if (existing) {
+    throw new AppError("Email already registered", 409);
+  }
+
+  const user = await User.create({
+    name: input.name,
+    email: input.email,
+    password: input.password,
+    institution: input.institution,
+    role: input.role ?? "student",
+  });
+
+  const accessToken = signAccessToken({ id: user.id, role: user.role });
+  const refreshToken = signRefreshToken({
+    id: user.id,
+    tokenVersion: user.refreshTokenVersion,
+  });
+
+  return { user, accessToken, refreshToken };
+};
+
+export const loginUser = async (input: LoginInput) => {
+  const user = await User.findOne({ email: input.email }).select("+password");
+
+  if (!user || !(await user.comparePassword(input.password))) {
+    throw new AppError("Invalid email or password", 401);
+  }
+
+  if (!user.isActive) {
+    throw new AppError("Account is deactivated", 403);
+  }
+
+  user.lastLoginAt = new Date();
+  await user.save({ validateBeforeSave: false });
+
+  const accessToken = signAccessToken({ id: user.id, role: user.role });
+  const refreshToken = signRefreshToken({
+    id: user.id,
+    tokenVersion: user.refreshTokenVersion,
+  });
+
+  return { user, accessToken, refreshToken };
+};
+
+export const refreshUserToken = async (token: string) => {
+  let decoded;
+  try {
+    decoded = verifyRefreshToken(token);
+  } catch {
+    throw new AppError("Invalid or expired refresh token", 401);
+  }
+
+  const user = await User.findById(decoded.id).select(
+    "_id role isActive refreshTokenVersion",
+  );
+
+  if (!user || !user.isActive) {
+    throw new AppError("User no longer exists or is deactivated", 401);
+  }
+
+  if (user.refreshTokenVersion !== decoded.tokenVersion) {
+    throw new AppError("Refresh token has been revoked", 401);
+  }
+
+  const accessToken = signAccessToken({ id: user.id, role: user.role });
+  const refreshToken = signRefreshToken({
+    id: user.id,
+    tokenVersion: user.refreshTokenVersion,
+  });
+
+  return { accessToken, refreshToken };
+};
+
+export const revokeUserSessions = async (userId: string) => {
+  await User.findByIdAndUpdate(userId, { $inc: { refreshTokenVersion: 1 } });
+};

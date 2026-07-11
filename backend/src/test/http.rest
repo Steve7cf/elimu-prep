@@ -1,0 +1,99 @@
+@baseUrl = http://localhost:5000/api
+
+### Health check
+GET {{baseUrl}}/health
+
+### Register
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Steve Chacha",
+  "email": "steve@kiut.ac.tz",
+  "password": "SecurePass123",
+  "institution": "KIUT",
+  "role": "instructor"
+}
+
+### Login
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "steve@kiut.ac.tz",
+  "password": "SecurePass123"
+}
+
+### Refresh token
+POST {{baseUrl}}/auth/refresh
+
+### Logout
+POST {{baseUrl}}/auth/logout
+
+### Logout all devices
+# Paste accessToken from login response
+POST {{baseUrl}}/auth/logout-all
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhNTBlNzAxZDA1M2QxZTljZmU3ZDE2MiIsInJvbGUiOiJzdHVkZW50IiwiaWF0IjoxNzgzNzU0NDg4LCJleHAiOjE3ODM3NTUzODh9.nfE5axwFwDqG4cRp1zGMSJCOMBNxWzs3OyY6nDToeW0
+
+### Create course
+# Paste accessToken from login response (must be instructor or admin)
+POST {{baseUrl}}/courses
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhNTBlNzAxZDA1M2QxZTljZmU3ZDE2MiIsInJvbGUiOiJzdHVkZW50IiwiaWF0IjoxNzgzNzU0NDg4LCJleHAiOjE3ODM3NTUzODh9.nfE5axwFwDqG4cRp1zGMSJCOMBNxWzs3OyY6nDToeW0
+
+{
+  "name": "Data Structures and Algorithms",
+  "code": "CS201",
+  "institution": "KIUT"
+}
+
+### List courses
+GET {{baseUrl}}/courses
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhNTBlNzAxZDA1M2QxZTljZmU3ZDE2MiIsInJvbGUiOiJzdHVkZW50IiwiaWF0IjoxNzgzNzU0NDg4LCJleHAiOjE3ODM3NTUzODh9.nfE5axwFwDqG4cRp1zGMSJCOMBNxWzs3OyY6nDToeW0
+
+### Get single course
+# Paste courseId from create response
+GET {{baseUrl}}/courses/1
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhNTBlNzAxZDA1M2QxZTljZmU3ZDE2MiIsInJvbGUiOiJzdHVkZW50IiwiaWF0IjoxNzgzNzU0NDg4LCJleHAiOjE3ODM3NTUzODh9.nfE5axwFwDqG4cRp1zGMSJCOMBNxWzs3OyY6nDToeW0
+
+### Update course
+PATCH {{baseUrl}}/courses/PASTE_COURSE_ID_HERE
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhNTBlNzAxZDA1M2QxZTljZmU3ZDE2MiIsInJvbGUiOiJzdHVkZW50IiwiaWF0IjoxNzgzNzU0NDg4LCJleHAiOjE3ODM3NTUzODh9.nfE5axwFwDqG4cRp1zGMSJCOMBNxWzs3OyY6nDToeW0
+
+{
+  "name": "Data Structures and Algorithms II"
+}
+
+### Create question
+POST {{baseUrl}}/courses/PASTE_COURSE_ID_HERE/questions
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhNTBlNzAxZDA1M2QxZTljZmU3ZDE2MiIsInJvbGUiOiJzdHVkZW50IiwiaWF0IjoxNzgzNzU0NDg4LCJleHAiOjE3ODM3NTUzODh9.nfE5axwFwDqG4cRp1zGMSJCOMBNxWzs3OyY6nDToeW0
+
+{
+  "topic": "Sorting Algorithms",
+  "text": "What is the time complexity of quicksort in the average case?",
+  "options": ["O(n)", "O(n log n)", "O(n^2)", "O(log n)"],
+  "correctIndex": 1,
+  "explanation": "Quicksort has an average time complexity of O(n log n) due to its divide-and-conquer partitioning strategy."
+}
+
+### List questions for a course
+GET {{baseUrl}}/courses/PASTE_COURSE_ID_HERE/questions
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhNTBlNzAxZDA1M2QxZTljZmU3ZDE2MiIsInJvbGUiOiJzdHVkZW50IiwiaWF0IjoxNzgzNzU0NDg4LCJleHAiOjE3ODM3NTUzODh9.nfE5axwFwDqG4cRp1zGMSJCOMBNxWzs3OyY6nDToeW0
+
+### Get single question
+GET {{baseUrl}}/courses/PASTE_COURSE_ID_HERE/questions/PASTE_QUESTION_ID_HERE
+Authorization: Bearer PASTE_ACCESS_TOKEN_HERE
+
+### Approve question
+PATCH {{baseUrl}}/courses/PASTE_COURSE_ID_HERE/questions/PASTE_QUESTION_ID_HERE/approve
+Authorization: Bearer PASTE_ACCESS_TOKEN_HERE
+
+### Delete question
+DELETE {{baseUrl}}/courses/PASTE_COURSE_ID_HERE/questions/PASTE_QUESTION_ID_HERE
+Authorization: Bearer PASTE_ACCESS_TOKEN_HERE
+
+### Delete course
+DELETE {{baseUrl}}/courses/PASTE_COURSE_ID_HERE
+Authorization: Bearer PASTE_ACCESS_TOKEN_HERE

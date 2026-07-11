@@ -1,7 +1,8 @@
 import type { Request, Response, NextFunction } from "express";
-import { AppError } from "../utils/AppError";
+import { AppError } from "../utils/AppError.js";
 import { catchAsync } from "../utils/catchAsync.js";
 import { verifyAccessToken } from "../utils/jwt.js";
+import { isTokenBlacklisted } from "../utils/tokenBlacklist.js";
 import { User } from "../models/User.model.js";
 import type { UserRole } from "../models/User.model.js";
 
@@ -12,6 +13,8 @@ declare global {
         id: string;
         role: UserRole;
       };
+      accessToken?: string;
+      tokenExp?: number;
     }
   }
 }
@@ -30,6 +33,11 @@ export const protect = catchAsync(
       return next(new AppError("Invalid authorization header", 401));
     }
 
+    const blacklisted = await isTokenBlacklisted(token);
+    if (blacklisted) {
+      return next(new AppError("Token has been revoked", 401));
+    }
+
     let decoded;
     try {
       decoded = verifyAccessToken(token);
@@ -44,6 +52,8 @@ export const protect = catchAsync(
     }
 
     req.user = { id: user.id, role: user.role };
+    req.accessToken = token;
+    req.tokenExp = decoded.exp;
     next();
   },
 );
