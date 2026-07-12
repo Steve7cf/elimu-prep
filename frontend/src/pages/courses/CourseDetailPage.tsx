@@ -66,6 +66,41 @@ export function CourseDetailPage() {
   }, [courseId]);
 
   useEffect(() => {
+    let isActive = true;
+
+    (async () => {
+      if (!courseId) return;
+      setIsLoading(true);
+      setError("");
+
+      try {
+        const [courseData, papersData] = await Promise.all([
+          getCourse(courseId),
+          listPapers(courseId),
+        ]);
+        if (isActive) {
+          setCourse(courseData);
+          setPapers(papersData);
+        }
+      } catch (err) {
+        if (isActive) {
+          const message =
+            err instanceof AxiosError
+              ? (err.response?.data?.message ?? "Couldn't load this course.")
+              : "Something went wrong.";
+          setError(message);
+        }
+      } finally {
+        if (isActive) setIsLoading(false);
+      }
+    })();
+
+    return () => {
+      isActive = false;
+    };
+  }, [courseId]);
+
+  useEffect(() => {
     fetchData();
   }, [fetchData]);
 
