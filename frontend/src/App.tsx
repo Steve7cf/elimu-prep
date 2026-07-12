@@ -21,6 +21,17 @@ const DashboardPage = lazy(() =>
   })),
 );
 
+const CoursesPage = lazy(() =>
+  import("./pages/courses/CoursesPage").then((m) => ({
+    default: m.CoursesPage,
+  })),
+);
+const CourseDetailPage = lazy(() =>
+  import("./pages/courses/CourseDetailPage").then((m) => ({
+    default: m.CourseDetailPage,
+  })),
+);
+
 function PageFallback() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-canvas dark:bg-canvas-dark">
@@ -41,6 +52,11 @@ export default function App() {
 
             <Route element={<ProtectedRoute />}>
               <Route path="/dashboard" element={<DashboardPage />} />
+            </Route>
+            <Route element={<ProtectedRoute />}>
+              <Route path="/dashboard" element={<DashboardPage />} />
+              <Route path="/courses" element={<CoursesPage />} />
+              <Route path="/courses/:courseId" element={<CourseDetailPage />} />
             </Route>
           </Routes>
         </Suspense>

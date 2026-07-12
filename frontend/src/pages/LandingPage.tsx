@@ -1,6 +1,6 @@
-import { Link } from "react-router-dom";
+import { useAuth } from "../hooks/useAuth";
+import { Link, Navigate } from "react-router-dom";
 import {
-  UploadCloud,
   BarChart3,
   Flame,
   CheckCircle2,
@@ -15,43 +15,25 @@ import { Footer } from "../components/layout/Footer";
 import { Card } from "../components/ui/Card";
 import { Button } from "../components/ui/Button";
 import { MasteryBar } from "../components/landing/MasteryBar";
-import { Navigate } from "react-router-dom";
-import { useAuth } from "../hooks/useAuth";
 
 const problems = [
   {
     icon: FileSearch,
-    title: "Scattered past papers",
-    description: "No central, organized repository by course or topic.",
+    title: "Papers scattered everywhere",
+    description:
+      "Every course has years of past papers buried in group chats and shared drives. Elimu Prep puts them in one place, organized by course and topic.",
   },
   {
     icon: ClipboardList,
-    title: "No structured self-testing",
-    description: "Reading notes is not the same as exam readiness.",
+    title: "Reading isn't testing",
+    description:
+      "You can read your notes ten times and still freeze on exam day. Practice under timed, exam-like conditions instead.",
   },
   {
     icon: BarChart3,
-    title: "No feedback loop",
-    description: "Students find their weak topics on exam day, not before.",
-  },
-];
-
-const steps = [
-  {
-    title: "Upload a past paper",
-    description: "PDF goes to Cloudinary and gets parsed instantly.",
-  },
-  {
-    title: "Claude generates questions",
-    description: "Structured, topic-tagged questions, held for review.",
-  },
-  {
-    title: "Instructor approves",
-    description: "Only vetted questions enter the live question bank.",
-  },
-  {
-    title: "Student takes the quiz",
-    description: "Timed, scored, and tracked against weak topics.",
+    title: "Weak spots hide until it's too late",
+    description:
+      "Most students find out what they don't know during the exam. See it weeks earlier, with time to fix it.",
   },
 ];
 
@@ -60,27 +42,27 @@ const roles = [
     icon: GraduationCap,
     title: "Students",
     points: [
-      "Timed AI-generated quizzes",
-      "Weak topic analytics",
-      "Streaks and leaderboards",
+      "Timed practice quizzes by course",
+      "See exactly which topics need work",
+      "Streaks that keep you consistent",
     ],
   },
   {
     icon: Users,
     title: "Instructors",
     points: [
-      "Approve AI-generated questions",
-      "Assign quizzes to cohorts",
-      "Per-student analytics",
+      "Review and approve every question",
+      "Assign quizzes to your cohort",
+      "See where the whole class is struggling",
     ],
   },
   {
     icon: ShieldCheck,
     title: "Admins",
     points: [
-      "User and role management",
-      "Institution-level reporting",
-      "Audit logs",
+      "Manage users across your institution",
+      "Track adoption and outcomes",
+      "Full audit history",
     ],
   },
 ];
@@ -101,14 +83,13 @@ export function LandingPage() {
             Built first for KIUT
           </span>
           <h1 className="mt-4 font-display text-4xl font-semibold leading-tight text-ink dark:text-ink-dark sm:text-5xl">
-            Upload the past paper.
+            Walk into the exam
             <br />
-            Walk into the exam ready.
+            already knowing you're ready.
           </h1>
           <p className="mt-5 max-w-md text-base text-ink-secondary dark:text-ink-secondary-dark">
-            Elimu Prep turns scattered past papers into timed, AI-generated
-            quizzes and shows you exactly which topics you're weak on before the
-            exam does.
+            Practice with real past papers from your course, track exactly where
+            you're weak, and fix it before it costs you marks.
           </p>
           <div className="mt-8 flex items-center gap-4">
             <Link to="/register">
@@ -167,7 +148,7 @@ export function LandingPage() {
       <section className="border-t border-hairline bg-surface py-20 dark:border-hairline-dark dark:bg-surface-dark">
         <div className="mx-auto max-w-6xl px-6">
           <h2 className="font-display text-2xl font-semibold text-ink dark:text-ink-dark">
-            The problem
+            Why students fall behind
           </h2>
           <MasteryBar className="mt-3" />
           <div className="mt-10 grid gap-6 sm:grid-cols-3">
@@ -186,33 +167,10 @@ export function LandingPage() {
         </div>
       </section>
 
-      <section className="bg-canvas py-20 dark:bg-canvas-dark">
+      <section className="border-t border-hairline bg-canvas py-20 dark:border-hairline-dark dark:bg-canvas-dark">
         <div className="mx-auto max-w-6xl px-6">
           <h2 className="font-display text-2xl font-semibold text-ink dark:text-ink-dark">
-            How it works
-          </h2>
-          <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-            {steps.map((step, index) => (
-              <div key={step.title}>
-                <span className="font-mono text-sm text-accent dark:text-accent-dark">
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <h3 className="mt-2 font-display text-base font-semibold text-ink dark:text-ink-dark">
-                  {step.title}
-                </h3>
-                <p className="mt-2 text-sm text-ink-secondary dark:text-ink-secondary-dark">
-                  {step.description}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      <section className="border-t border-hairline bg-surface py-20 dark:border-hairline-dark dark:bg-surface-dark">
-        <div className="mx-auto max-w-6xl px-6">
-          <h2 className="font-display text-2xl font-semibold text-ink dark:text-ink-dark">
-            Built for every role
+            Built for every role on campus
           </h2>
           <div className="mt-10 grid gap-6 sm:grid-cols-3">
             {roles.map(({ icon: Icon, title, points }) => (
@@ -227,7 +185,7 @@ export function LandingPage() {
                       key={point}
                       className="flex items-start gap-2 text-sm text-ink-secondary dark:text-ink-secondary-dark"
                     >
-                      <UploadCloud className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent dark:text-accent-dark" />
+                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent dark:text-accent-dark" />
                       {point}
                     </li>
                   ))}
