@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import type React from "react";
 import { useParams } from "react-router-dom";
 import { AxiosError } from "axios";
 import { FileText, Sparkles, Upload } from "lucide-react";
@@ -42,7 +43,38 @@ export function CourseDetailPage() {
 
   const canManage = user?.role === "instructor" || user?.role === "admin";
 
-  const fetchData = useCallback(async () => {
+  useEffect(() => {
+    if (!courseId) return;
+
+    let isActive = true;
+
+    setIsLoading(true);
+    setError("");
+
+    Promise.all([getCourse(courseId), listPapers(courseId)])
+      .then(([courseData, papersData]) => {
+        if (!isActive) return;
+        setCourse(courseData);
+        setPapers(papersData);
+      })
+      .catch((err) => {
+        if (!isActive) return;
+        const message =
+          err instanceof AxiosError
+            ? (err.response?.data?.message ?? "Couldn't load this course.")
+            : "Something went wrong.";
+        setError(message);
+      })
+      .finally(() => {
+        if (isActive) setIsLoading(false);
+      });
+
+    return () => {
+      isActive = false;
+    };
+  }, [courseId]);
+
+  const refetch = useCallback(async () => {
     if (!courseId) return;
     setIsLoading(true);
     setError("");
@@ -65,45 +97,6 @@ export function CourseDetailPage() {
     }
   }, [courseId]);
 
-  useEffect(() => {
-    let isActive = true;
-
-    (async () => {
-      if (!courseId) return;
-      setIsLoading(true);
-      setError("");
-
-      try {
-        const [courseData, papersData] = await Promise.all([
-          getCourse(courseId),
-          listPapers(courseId),
-        ]);
-        if (isActive) {
-          setCourse(courseData);
-          setPapers(papersData);
-        }
-      } catch (err) {
-        if (isActive) {
-          const message =
-            err instanceof AxiosError
-              ? (err.response?.data?.message ?? "Couldn't load this course.")
-              : "Something went wrong.";
-          setError(message);
-        }
-      } finally {
-        if (isActive) setIsLoading(false);
-      }
-    })();
-
-    return () => {
-      isActive = false;
-    };
-  }, [courseId]);
-
-  useEffect(() => {
-    fetchData();
-  }, [fetchData]);
-
   const handleUpload = async () => {
     if (!courseId || !file) return;
     setIsUploading(true);
@@ -112,7 +105,7 @@ export function CourseDetailPage() {
     try {
       await uploadPaper(courseId, Number(year), file);
       setFile(null);
-      await fetchData();
+      await refetch();
     } catch (err) {
       const message =
         err instanceof AxiosError
@@ -130,7 +123,7 @@ export function CourseDetailPage() {
 
     try {
       await generateQuestions(courseId, paperId);
-      await fetchData();
+      await refetch();
     } catch (err) {
       const message =
         err instanceof AxiosError
