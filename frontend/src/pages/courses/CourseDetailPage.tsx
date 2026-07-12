@@ -48,10 +48,12 @@ export function CourseDetailPage() {
 
     let isActive = true;
 
-    setIsLoading(true);
-    setError("");
-
-    Promise.all([getCourse(courseId), listPapers(courseId)])
+    Promise.resolve()
+      .then(() => {
+        setIsLoading(true);
+        setError("");
+      })
+      .then(() => Promise.all([getCourse(courseId), listPapers(courseId)]))
       .then(([courseData, papersData]) => {
         if (!isActive) return;
         setCourse(courseData);
