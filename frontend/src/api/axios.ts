@@ -1,8 +1,13 @@
-import axios, { AxiosError, InternalAxiosRequestConfig } from "axios";
+import axios, { AxiosError } from "axios";
+import type { AxiosResponse, InternalAxiosRequestConfig } from "axios";
 
 const BASE_URL = import.meta.env.VITE_API_URL as string;
 
 let accessToken: string | null = null;
+
+interface RefreshResponse {
+  accessToken: string;
+}
 
 export function setAccessToken(token: string | null) {
   accessToken = token;
@@ -29,9 +34,13 @@ let refreshPromise: Promise<string | null> | null = null;
 async function refreshAccessToken(): Promise<string | null> {
   if (!refreshPromise) {
     refreshPromise = axios
-      .post(`${BASE_URL}/auth/refresh`, {}, { withCredentials: true })
-      .then((res) => {
-        const token = res.data.accessToken as string;
+      .post<RefreshResponse>(
+        `${BASE_URL}/auth/refresh`,
+        {},
+        { withCredentials: true },
+      )
+      .then((res: AxiosResponse<RefreshResponse>) => {
+        const token = res.data.accessToken;
         setAccessToken(token);
         return token;
       })
