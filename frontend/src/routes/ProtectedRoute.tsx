@@ -12,8 +12,8 @@ export function ProtectedRoute({ allowedRoles }: ProtectedRouteProps) {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-ink">
-        <Loader2 className="h-6 w-6 animate-spin text-gold" />
+      <div className="flex min-h-screen items-center justify-center bg-canvas dark:bg-canvas-dark">
+        <Loader2 className="h-6 w-6 animate-spin text-accent dark:text-accent-dark" />
       </div>
     );
   }
