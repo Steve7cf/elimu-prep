@@ -1,14 +1,20 @@
-import pdfParse from "pdf-parse";
+import { PDFParse } from "pdf-parse";
 import { AppError } from "./AppError.js";
 
 export const extractTextFromPdf = async (buffer: Buffer): Promise<string> => {
-  const result = await pdfParse(buffer);
+  const parser = new PDFParse({ data: buffer });
 
-  if (!result.text || result.text.trim().length < 50) {
-    throw new AppError("Could not extract readable text from PDF", 422);
+  try {
+    const result = await parser.getText();
+
+    if (!result.text || result.text.trim().length < 50) {
+      throw new AppError("Could not extract readable text from PDF", 422);
+    }
+
+    return result.text.trim();
+  } finally {
+    await parser.destroy();
   }
-
-  return result.text.trim();
 };
 
 export const chunkText = (text: string, maxChars = 8000): string[] => {

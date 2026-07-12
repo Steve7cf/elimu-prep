@@ -1,7 +1,7 @@
-import Anthropic from "@anthropic-ai/sdk";
+import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import { AppError } from "../utils/AppError.js";
 
-const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+const genAI = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY as string });
 
 export interface GeneratedQuestion {
   question: string;
@@ -27,20 +27,24 @@ Generate 3-6 questions per chunk of text, covering distinct concepts. Do not rep
 export const generateQuestionsFromText = async (
   text: string,
 ): Promise<GeneratedQuestion[]> => {
-  const response = await anthropic.messages.create({
-    model: "claude-sonnet-4-6",
-    max_tokens: 4000,
-    system: SYSTEM_PROMPT,
-    messages: [{ role: "user", content: text }],
+  const response = await genAI.models.generateContent({
+    model: "gemini-3.5-flash",
+    contents: text,
+    config: {
+      systemInstruction: SYSTEM_PROMPT,
+      thinkingConfig: {
+        thinkingLevel: ThinkingLevel.LOW,
+      },
+    },
   });
 
-  const block = response.content.find((c) => c.type === "text");
+  const rawText = response.text;
 
-  if (!block || block.type !== "text") {
+  if (!rawText) {
     throw new AppError("AI generation returned no usable content", 502);
   }
 
-  const cleaned = block.text.replace(/```json|```/g, "").trim();
+  const cleaned = rawText.replace(/```json|```/g, "").trim();
 
   let parsed: GeneratedQuestion[];
   try {

@@ -31,15 +31,13 @@ POST {{baseUrl}}/auth/refresh
 POST {{baseUrl}}/auth/logout
 
 ### Logout all devices
-# Paste accessToken from login response
 POST {{baseUrl}}/auth/logout-all
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhNTBlNzAxZDA1M2QxZTljZmU3ZDE2MiIsInJvbGUiOiJzdHVkZW50IiwiaWF0IjoxNzgzNzU0NDg4LCJleHAiOjE3ODM3NTUzODh9.nfE5axwFwDqG4cRp1zGMSJCOMBNxWzs3OyY6nDToeW0
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhNTM1ZDM2NTE0OWUzOTA3YzZlYjUwYiIsInJvbGUiOiJpbnN0cnVjdG9yIiwiaWF0IjoxNzgzODQ5MzM0LCJleHAiOjE3ODM4NTAyMzR9.c0C08jwlIPnuwtHHlLjoEOLwMhGEXn1gUzPpIk-JFN4
 
 ### Create course
-# Paste accessToken from login response (must be instructor or admin)
 POST {{baseUrl}}/courses
 Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhNTBlNzAxZDA1M2QxZTljZmU3ZDE2MiIsInJvbGUiOiJzdHVkZW50IiwiaWF0IjoxNzgzNzU0NDg4LCJleHAiOjE3ODM3NTUzODh9.nfE5axwFwDqG4cRp1zGMSJCOMBNxWzs3OyY6nDToeW0
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhNTM1ZDM2NTE0OWUzOTA3YzZlYjUwYiIsInJvbGUiOiJpbnN0cnVjdG9yIiwiaWF0IjoxNzgzODQ5MzM0LCJleHAiOjE3ODM4NTAyMzR9.c0C08jwlIPnuwtHHlLjoEOLwMhGEXn1gUzPpIk-JFN4
 
 {
   "name": "Data Structures and Algorithms",
@@ -49,51 +47,44 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhNTBlNzAxZ
 
 ### List courses
 GET {{baseUrl}}/courses
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhNTBlNzAxZDA1M2QxZTljZmU3ZDE2MiIsInJvbGUiOiJzdHVkZW50IiwiaWF0IjoxNzgzNzU0NDg4LCJleHAiOjE3ODM3NTUzODh9.nfE5axwFwDqG4cRp1zGMSJCOMBNxWzs3OyY6nDToeW0
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhNTM1ZDM2NTE0OWUzOTA3YzZlYjUwYiIsInJvbGUiOiJpbnN0cnVjdG9yIiwiaWF0IjoxNzgzODQ5MzM0LCJleHAiOjE3ODM4NTAyMzR9.c0C08jwlIPnuwtHHlLjoEOLwMhGEXn1gUzPpIk-JFN4
 
 ### Get single course
-# Paste courseId from create response
-GET {{baseUrl}}/courses/1
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhNTBlNzAxZDA1M2QxZTljZmU3ZDE2MiIsInJvbGUiOiJzdHVkZW50IiwiaWF0IjoxNzgzNzU0NDg4LCJleHAiOjE3ODM3NTUzODh9.nfE5axwFwDqG4cRp1zGMSJCOMBNxWzs3OyY6nDToeW0
+GET {{baseUrl}}/courses/6a535d7c5149e3907c6eb50c
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhNTM1ZDM2NTE0OWUzOTA3YzZlYjUwYiIsInJvbGUiOiJpbnN0cnVjdG9yIiwiaWF0IjoxNzgzODQ5MzM0LCJleHAiOjE3ODM4NTAyMzR9.c0C08jwlIPnuwtHHlLjoEOLwMhGEXn1gUzPpIk-JFN4
 
-### Update course
-PATCH {{baseUrl}}/courses/PASTE_COURSE_ID_HERE
-Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhNTBlNzAxZDA1M2QxZTljZmU3ZDE2MiIsInJvbGUiOiJzdHVkZW50IiwiaWF0IjoxNzgzNzU0NDg4LCJleHAiOjE3ODM3NTUzODh9.nfE5axwFwDqG4cRp1zGMSJCOMBNxWzs3OyY6nDToeW0
+### Upload past paper
+POST {{baseUrl}}/courses/6a535d7c5149e3907c6eb50c/papers
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhNTM1ZDM2NTE0OWUzOTA3YzZlYjUwYiIsInJvbGUiOiJpbnN0cnVjdG9yIiwiaWF0IjoxNzgzODQ5MzM0LCJleHAiOjE3ODM4NTAyMzR9.c0C08jwlIPnuwtHHlLjoEOLwMhGEXn1gUzPpIk-JFN4
+Content-Type: multipart/form-data; boundary=----boundary
 
-{
-  "name": "Data Structures and Algorithms II"
-}
+------boundary
+Content-Disposition: form-data; name="year"
 
-### Create question
-POST {{baseUrl}}/courses/PASTE_COURSE_ID_HERE/questions
-Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhNTBlNzAxZDA1M2QxZTljZmU3ZDE2MiIsInJvbGUiOiJzdHVkZW50IiwiaWF0IjoxNzgzNzU0NDg4LCJleHAiOjE3ODM3NTUzODh9.nfE5axwFwDqG4cRp1zGMSJCOMBNxWzs3OyY6nDToeW0
+2025
+------boundary
+Content-Disposition: form-data; name="file"; filename="paper.pdf"
+Content-Type: application/pdf
 
-{
-  "topic": "Sorting Algorithms",
-  "text": "What is the time complexity of quicksort in the average case?",
-  "options": ["O(n)", "O(n log n)", "O(n^2)", "O(log n)"],
-  "correctIndex": 1,
-  "explanation": "Quicksort has an average time complexity of O(n log n) due to its divide-and-conquer partitioning strategy."
-}
+< ./test-files/sample-past-paper.pdf
+------boundary--
 
-### List questions for a course
-GET {{baseUrl}}/courses/PASTE_COURSE_ID_HERE/questions
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhNTBlNzAxZDA1M2QxZTljZmU3ZDE2MiIsInJvbGUiOiJzdHVkZW50IiwiaWF0IjoxNzgzNzU0NDg4LCJleHAiOjE3ODM3NTUzODh9.nfE5axwFwDqG4cRp1zGMSJCOMBNxWzs3OyY6nDToeW0
+### List past papers for a course
+GET {{baseUrl}}/courses/6a535d7c5149e3907c6eb50c/papers
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhNTM1ZDM2NTE0OWUzOTA3YzZlYjUwYiIsInJvbGUiOiJpbnN0cnVjdG9yIiwiaWF0IjoxNzgzODQ5MzM0LCJleHAiOjE3ODM4NTAyMzR9.c0C08jwlIPnuwtHHlLjoEOLwMhGEXn1gUzPpIk-JFN4
 
-### Get single question
-GET {{baseUrl}}/courses/PASTE_COURSE_ID_HERE/questions/PASTE_QUESTION_ID_HERE
-Authorization: Bearer PASTE_ACCESS_TOKEN_HERE
+### Get single past paper
+GET {{baseUrl}}/courses/6a535d7c5149e3907c6eb50c/papers/PASTE_PAPER_ID_HERE
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhNTM1ZDM2NTE0OWUzOTA3YzZlYjUwYiIsInJvbGUiOiJpbnN0cnVjdG9yIiwiaWF0IjoxNzgzODQ5MzM0LCJleHAiOjE3ODM4NTAyMzR9.c0C08jwlIPnuwtHHlLjoEOLwMhGEXn1gUzPpIk-JFN4
 
-### Approve question
-PATCH {{baseUrl}}/courses/PASTE_COURSE_ID_HERE/questions/PASTE_QUESTION_ID_HERE/approve
-Authorization: Bearer PASTE_ACCESS_TOKEN_HERE
+### Trigger AI question generation
+POST {{baseUrl}}/courses/6a535d7c5149e3907c6eb50c/papers/PASTE_PAPER_ID_HERE/generate
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhNTM1ZDM2NTE0OWUzOTA3YzZlYjUwYiIsInJvbGUiOiJpbnN0cnVjdG9yIiwiaWF0IjoxNzgzODQ5MzM0LCJleHAiOjE3ODM4NTAyMzR9.c0C08jwlIPnuwtHHlLjoEOLwMhGEXn1gUzPpIk-JFN4
 
-### Delete question
-DELETE {{baseUrl}}/courses/PASTE_COURSE_ID_HERE/questions/PASTE_QUESTION_ID_HERE
-Authorization: Bearer PASTE_ACCESS_TOKEN_HERE
+### List questions for a course (check AI-generated ones)
+GET {{baseUrl}}/courses/6a535d7c5149e3907c6eb50c/questions
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhNTM1ZDM2NTE0OWUzOTA3YzZlYjUwYiIsInJvbGUiOiJpbnN0cnVjdG9yIiwiaWF0IjoxNzgzODQ5MzM0LCJleHAiOjE3ODM4NTAyMzR9.c0C08jwlIPnuwtHHlLjoEOLwMhGEXn1gUzPpIk-JFN4
 
-### Delete course
-DELETE {{baseUrl}}/courses/PASTE_COURSE_ID_HERE
-Authorization: Bearer PASTE_ACCESS_TOKEN_HERE
+### Approve a generated question
+PATCH {{baseUrl}}/courses/6a535d7c5149e3907c6eb50c/questions/PASTE_QUESTION_ID_HERE/approve
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhNTM1ZDM2NTE0OWUzOTA3YzZlYjUwYiIsInJvbGUiOiJpbnN0cnVjdG9yIiwiaWF0IjoxNzgzODQ5MzM0LCJleHAiOjE3ODM4NTAyMzR9.c0C08jwlIPnuwtHHlLjoEOLwMhGEXn1gUzPpIk-JFN4

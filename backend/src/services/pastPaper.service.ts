@@ -1,4 +1,5 @@
 import { Readable } from "node:stream";
+import type { Types } from "mongoose";
 import { PastPaper } from "../models/PastPaper.model.js";
 import { Question } from "../models/Question.model.js";
 import { Course } from "../models/Course.model.js";
@@ -111,7 +112,7 @@ export const triggerQuestionGeneration = async (
       })());
 
     const chunks = chunkText(text);
-    const generatedQuestionIds = [];
+    const generatedQuestionIds: Types.ObjectId[] = [];
 
     for (const chunk of chunks) {
       const generated = await generateQuestionsFromText(chunk);
