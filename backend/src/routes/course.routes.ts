@@ -7,12 +7,14 @@ import {
   updateCourseSchema,
 } from "../validators/course.validator.js";
 import questionRoutes from "./question.routes.js";
+import pastPaperRoutes from "./pastPaper.routes.js";
 
 const router = Router();
 
 router.use(protect);
 
 router.get("/", courseController.listCourses);
+router.use("/:courseId/papers", pastPaperRoutes);
 router.get("/:id", courseController.getCourse);
 router.post(
   "/",

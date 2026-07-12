@@ -1,27 +1,29 @@
 import dotenv from "dotenv";
 dotenv.config();
+
 import express, { type Request, type Response } from "express";
 import cors from "cors";
 import helmet from "helmet";
-import hpp from "hpp";
 import cookieParser from "cookie-parser";
 import compression from "compression";
 import morgan from "morgan";
 import { connectDB } from "./config/db.js";
 import { connectRedis } from "./config/redis.js";
-import { globalLimiter } from "./middleware/rateLimit.middleware.js";
+import { sanitizeInput } from "./middleware/sanitize.middleware.js";
 import {
   globalErrorHandler,
   notFoundHandler,
 } from "./middleware/error.middleware.js";
-import authRoutes from "./routes/auth.routes.js";
-import courseRoutes from "./routes/course.routes.js";
 
 const REQUIRED_ENV = [
   "MONGODB_URI",
   "JWT_SECRET",
   "JWT_REFRESH_SECRET",
   "CLIENT_URL",
+  "CLOUDINARY_CLOUD_NAME",
+  "CLOUDINARY_API_KEY",
+  "CLOUDINARY_API_SECRET",
+  "GEMINI_API_KEY",
 ] as const;
 
 for (const key of REQUIRED_ENV) {
@@ -67,20 +69,13 @@ app.use(
 app.use(express.json({ limit: "1mb" }));
 app.use(express.urlencoded({ extended: true, limit: "1mb" }));
 app.use(cookieParser());
-app.use(hpp());
+app.use(sanitizeInput);
 app.use(compression());
 app.use(morgan(isProd ? "combined" : "dev"));
-app.use(globalLimiter);
 
-// routes
-app.get("/api/health", (req: Request, res: Response) => {
+app.get("/api/health", (_req: Request, res: Response) => {
   res.json({ status: "ok", message: "Elimu Prep API running" });
 });
-app.use("/api/auth", authRoutes);
-app.use("/api/courses", courseRoutes);
-
-app.use(notFoundHandler);
-app.use(globalErrorHandler);
 
 let server: ReturnType<typeof app.listen>;
 
@@ -88,6 +83,18 @@ const start = async () => {
   try {
     await connectDB();
     await connectRedis();
+
+    const { globalLimiter } =
+      await import("./middleware/rateLimit.middleware.js");
+    const { default: authRoutes } = await import("./routes/auth.routes.js");
+    const { default: courseRoutes } = await import("./routes/course.routes.js");
+
+    app.use(globalLimiter);
+    app.use("/api/auth", authRoutes);
+    app.use("/api/courses", courseRoutes);
+
+    app.use(notFoundHandler);
+    app.use(globalErrorHandler);
 
     server = app.listen(PORT, () => {
       console.log(
