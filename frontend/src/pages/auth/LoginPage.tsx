@@ -1,6 +1,8 @@
 import { useState } from "react";
+import type React from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { BookOpen } from "lucide-react";
+import { AxiosError } from "axios";
 import { useAuth } from "../../hooks/useAuth";
 import { Input } from "../../components/ui/Input";
 import { Button } from "../../components/ui/Button";
@@ -15,7 +17,7 @@ export function LoginPage() {
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = async (event: FormEvent) => {
+  const handleSubmit = async (event: React.SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError("");
     setIsSubmitting(true);
@@ -23,8 +25,12 @@ export function LoginPage() {
     try {
       await login({ email, password });
       navigate("/dashboard");
-    } catch (err: any) {
-      setError(err?.response?.data?.message ?? "Invalid email or password.");
+    } catch (err) {
+      const message =
+        err instanceof AxiosError
+          ? (err.response?.data?.message ?? "Invalid email or password.")
+          : "Something went wrong. Please try again.";
+      setError(message);
     } finally {
       setIsSubmitting(false);
     }
