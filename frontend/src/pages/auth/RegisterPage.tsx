@@ -5,7 +5,7 @@ import { useAuth } from "../../hooks/useAuth";
 import { Input } from "../../components/ui/Input";
 import { Button } from "../../components/ui/Button";
 import { Card } from "../../components/ui/Card";
-import { UserRole } from "../../types/auth";
+import type { UserRole } from "../../types/auth";
 
 const roles: { value: UserRole; label: string }[] = [
   { value: "student", label: "Student" },
