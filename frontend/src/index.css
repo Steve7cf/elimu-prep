@@ -1,31 +1,46 @@
-:root {
-  --text: #6b6375;
-  --text-h: #08060d;
-  --bg: #fff;
-  --border: #e5e4e7;
-  --code-bg: #f4f3ec;
-  --accent: #aa3bff;
-  --accent-bg: rgba(170, 59, 255, 0.1);
-  --accent-border: rgba(170, 59, 255, 0.5);
-  --social-bg: rgba(244, 243, 236, 0.5);
-  --shadow:
-    rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+@import "tailwindcss";
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap");
 
-  --sans: system-ui, "Segoe UI", Roboto, sans-serif;
-  --heading: system-ui, "Segoe UI", Roboto, sans-serif;
-  --mono: ui-monospace, Consolas, monospace;
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
-  font: 18px/145% var(--sans);
-  letter-spacing: 0.18px;
-  color-scheme: light dark;
-  color: var(--text);
-  background: var(--bg);
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
+@theme {
+  --font-display: "SF Pro Display", "Inter", sans-serif;
+  --font-sans: "SF Pro Text", "Inter", sans-serif;
+  --font-mono: "SF Mono", "IBM Plex Mono", monospace;
+
+  --color-canvas: #f5f5f7;
+  --color-surface: #ffffff;
+  --color-surface-raised: #ffffff;
+  --color-ink: #1d1d1f;
+  --color-ink-secondary: #6e6e73;
+  --color-ink-muted: #86868b;
+  --color-hairline: #d2d2d7;
+  --color-accent: #0071e3;
+  --color-accent-hover: #0077ed;
+  --color-success: #1d7a3c;
+  --color-danger: #d5342e;
+
+  --color-canvas-dark: #000000;
+  --color-surface-dark: #1d1d1f;
+  --color-surface-raised-dark: #2c2c2e;
+  --color-ink-dark: #f5f5f7;
+  --color-ink-secondary-dark: #a1a1a6;
+  --color-ink-muted-dark: #6e6e73;
+  --color-hairline-dark: #38383a;
+  --color-accent-dark: #2997ff;
+  --color-accent-hover-dark: #47a1ff;
+  --color-success-dark: #32d74b;
+  --color-danger-dark: #ff453a;
+}
+
+body {
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+}
 
-  @media (max-width: 1024px) {
-    font-size: 16px;
-  }
+[data-theme="dark"] body {
+  background-color: var(--color-canvas-dark);
+  color: var(--color-ink-dark);
 }

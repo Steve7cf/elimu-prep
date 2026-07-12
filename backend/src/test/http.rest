@@ -47,7 +47,7 @@ Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhNTM1ZDM2N
 
 ### List courses
 GET {{baseUrl}}/courses
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhNTM1ZDM2NTE0OWUzOTA3YzZlYjUwYiIsInJvbGUiOiJpbnN0cnVjdG9yIiwiaWF0IjoxNzgzODUwMjUzLCJleHAiOjE3ODM4NTExNTN9.sgA1dgkiqT5T_0Ny93AVXQ8tevkrzbf-Zjxi74bZ2BM
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhNTM1ZDM2NTE0OWUzOTA3YzZlYjUwYiIsInJvbGUiOiJpbnN0cnVjdG9yIiwiaWF0IjoxNzgzODY1ODEyLCJleHAiOjE3ODM4NjY3MTJ9.TGsBgofJBz3-ycZCZTbtabwk011zghXplunelrKW2xs
 
 ### Get single course
 GET {{baseUrl}}/courses/6a535d7c5149e3907c6eb50c
