@@ -1,6 +1,8 @@
-import { FormEvent, useState } from "react";
+import { useState } from "react";
+import type React from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { BookOpen } from "lucide-react";
+import { AxiosError } from "axios";
 import { useAuth } from "../../hooks/useAuth";
 import { Input } from "../../components/ui/Input";
 import { Button } from "../../components/ui/Button";
@@ -31,7 +33,7 @@ export function RegisterPage() {
     (event: React.ChangeEvent<HTMLInputElement>) =>
       setForm((prev) => ({ ...prev, [field]: event.target.value }));
 
-  const handleSubmit = async (event: FormEvent) => {
+  const handleSubmit = async (event: React.SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError("");
     setIsSubmitting(true);
@@ -39,10 +41,12 @@ export function RegisterPage() {
     try {
       await register(form);
       navigate("/dashboard");
-    } catch (err: any) {
-      setError(
-        err?.response?.data?.message ?? "Could not create your account.",
-      );
+    } catch (err) {
+      const message =
+        err instanceof AxiosError
+          ? (err.response?.data?.message ?? "Could not create your account.")
+          : "Something went wrong. Please try again.";
+      setError(message);
     } finally {
       setIsSubmitting(false);
     }
