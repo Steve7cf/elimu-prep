@@ -1,5 +1,9 @@
 import { api } from "./axios";
-import { AuthResponse, LoginPayload, RegisterPayload } from "../types/auth";
+import type {
+  AuthResponse,
+  LoginPayload,
+  RegisterPayload,
+} from "../types/auth";
 
 export async function login(payload: LoginPayload) {
   const { data } = await api.post<AuthResponse>("/auth/login", payload);
