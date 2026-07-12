@@ -15,6 +15,8 @@ import { Footer } from "../components/layout/Footer";
 import { Card } from "../components/ui/Card";
 import { Button } from "../components/ui/Button";
 import { MasteryBar } from "../components/landing/MasteryBar";
+import { Navigate } from "react-router-dom";
+import { useAuth } from "../hooks/useAuth";
 
 const problems = [
   {
@@ -84,6 +86,11 @@ const roles = [
 ];
 
 export function LandingPage() {
+  const { user, isLoading } = useAuth();
+
+  if (isLoading) return null;
+  if (user) return <Navigate to="/dashboard" replace />;
+
   return (
     <div className="min-h-screen bg-canvas dark:bg-canvas-dark">
       <Navbar />
