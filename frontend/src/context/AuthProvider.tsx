@@ -18,7 +18,7 @@ function getCachedUser(): User | null {
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(getCachedUser);
+  const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   const persistUser = (nextUser: User) => {
@@ -33,11 +33,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   useEffect(() => {
+    const cached = getCachedUser();
+
     api
       .post<RefreshResponse>("/auth/refresh", {})
-      .then((res: AxiosResponse<RefreshResponse>) =>
-        setAccessToken(res.data.accessToken),
-      )
+      .then((res: AxiosResponse<RefreshResponse>) => {
+        setAccessToken(res.data.accessToken);
+        if (cached) setUser(cached);
+      })
       .catch(() => clearSession())
       .finally(() => setIsLoading(false));
   }, []);
