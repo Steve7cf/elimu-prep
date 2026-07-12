@@ -17,13 +17,15 @@ export function Button({
   ...rest
 }: ButtonProps) {
   const base =
-    "inline-flex items-center justify-center gap-2 rounded-lg px-5 py-3 text-sm font-semibold transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-60";
+    "inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-60";
 
   const variants = {
-    primary: "bg-gold text-ink hover:bg-gold-dark",
-    secondary: "bg-teal text-paper hover:bg-teal-dark",
+    primary:
+      "bg-accent text-white hover:bg-accent-hover dark:bg-accent-dark dark:hover:bg-accent-hover-dark",
+    secondary:
+      "bg-canvas text-ink hover:bg-hairline dark:bg-surface-raised-dark dark:text-ink-dark dark:hover:bg-hairline-dark",
     ghost:
-      "border border-paper/20 bg-transparent text-paper hover:border-paper/40",
+      "border border-hairline bg-transparent text-ink hover:bg-canvas dark:border-hairline-dark dark:text-ink-dark dark:hover:bg-surface-raised-dark",
   };
 
   return (

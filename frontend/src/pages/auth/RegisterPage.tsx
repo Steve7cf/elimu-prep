@@ -53,7 +53,7 @@ export function RegisterPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-ink px-6 py-12">
+    <div className="flex min-h-screen items-center justify-center bg-canvas dark:bg-canvas-dark px-6">
       <Card className="w-full max-w-sm bg-white">
         <div className="flex items-center gap-2">
           <BookOpen className="h-6 w-6 text-gold-dark" />

@@ -9,7 +9,7 @@ export function Card({
 }) {
   return (
     <div
-      className={`rounded-2xl border border-slate/10 bg-white p-6 shadow-sm ${className ?? ""}`}
+      className={`rounded-2xl border border-hairline bg-surface p-6 shadow-sm dark:border-hairline-dark dark:bg-surface-raised-dark ${className ?? ""}`}
     >
       {children}
     </div>

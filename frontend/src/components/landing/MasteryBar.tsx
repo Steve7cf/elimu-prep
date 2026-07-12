@@ -1,9 +1,9 @@
 const segments = [
-  { width: "w-10", color: "bg-gold" },
-  { width: "w-6", color: "bg-teal" },
-  { width: "w-14", color: "bg-gold" },
-  { width: "w-4", color: "bg-slate/30" },
-  { width: "w-8", color: "bg-teal" },
+  { width: "w-10", color: "bg-accent dark:bg-accent-dark" },
+  { width: "w-6", color: "bg-ink-muted dark:bg-ink-muted-dark" },
+  { width: "w-14", color: "bg-accent dark:bg-accent-dark" },
+  { width: "w-4", color: "bg-hairline dark:bg-hairline-dark" },
+  { width: "w-8", color: "bg-ink-muted dark:bg-ink-muted-dark" },
 ];
 
 export function MasteryBar({ className }: { className?: string }) {
