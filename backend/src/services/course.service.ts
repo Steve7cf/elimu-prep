@@ -1,4 +1,5 @@
 import { Course } from "../models/Course.model.js";
+import { Program } from "../models/Program.model.js";
 import { AppError } from "../utils/AppError.js";
 import type {
   CreateCourseInput,
@@ -9,14 +10,19 @@ export const createCourse = async (
   input: CreateCourseInput,
   instructorId: string,
 ) => {
+  const program = await Program.findById(input.program);
+  if (!program || !program.isActive) {
+    throw new AppError("Invalid program", 400);
+  }
+
   const existing = await Course.findOne({
-    institution: input.institution,
-    code: input.code,
+    program: input.program,
+    code: input.code.toUpperCase(),
   });
 
   if (existing) {
     throw new AppError(
-      "Course with this code already exists at this institution",
+      "Course with this code already exists in this program",
       409,
     );
   }
@@ -24,11 +30,18 @@ export const createCourse = async (
   return Course.create({ ...input, instructors: [instructorId] });
 };
 
-export const listCourses = async (institution?: string) => {
-  const filter = institution
-    ? { institution, isActive: true }
-    : { isActive: true };
-  return Course.find(filter).sort({ name: 1 });
+export const listCourses = async (
+  programId: string,
+  filters: { yearOfStudy?: number; semester?: number },
+) => {
+  const filter: Record<string, unknown> = {
+    program: programId,
+    isActive: true,
+  };
+  if (filters.yearOfStudy) filter.yearOfStudy = filters.yearOfStudy;
+  if (filters.semester) filter.semester = filters.semester;
+
+  return Course.find(filter).sort({ yearOfStudy: 1, semester: 1, name: 1 });
 };
 
 export const getCourseById = async (id: string) => {

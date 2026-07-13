@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
 import { catchAsync } from "../utils/catchAsync.js";
+import { AppError } from "../utils/AppError.js";
 import * as courseService from "../services/course.service.js";
 
 export const createCourse = catchAsync(async (req: Request, res: Response) => {
@@ -8,11 +9,22 @@ export const createCourse = catchAsync(async (req: Request, res: Response) => {
 });
 
 export const listCourses = catchAsync(async (req: Request, res: Response) => {
-  const institution =
-    typeof req.query.institution === "string"
-      ? req.query.institution
-      : undefined;
-  const courses = await courseService.listCourses(institution);
+  const programId =
+    typeof req.query.program === "string" ? req.query.program : undefined;
+
+  if (!programId) {
+    throw new AppError("program query param is required", 400);
+  }
+
+  const yearOfStudy = req.query.yearOfStudy
+    ? Number(req.query.yearOfStudy)
+    : undefined;
+  const semester = req.query.semester ? Number(req.query.semester) : undefined;
+
+  const courses = await courseService.listCourses(programId, {
+    yearOfStudy,
+    semester,
+  });
   res.status(200).json({ courses });
 });
 
