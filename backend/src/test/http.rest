@@ -3,65 +3,126 @@
 ### Health check
 GET {{baseUrl}}/health
 
-### Register
+### ============ SETUP: BUILD THE HIERARCHY (as instructor/admin) ============
+
+### Register first user as admin (only for seeding structure — normally admin created differently)
 POST {{baseUrl}}/auth/register
 Content-Type: application/json
 
 {
-  "name": "Steve Chacha",
-  "email": "steve@kiut.ac.tz",
+  "name": "Admin User",
+  "email": "admin@kiut.ac.tz",
   "password": "SecurePass123",
-  "institution": "KIUT",
+  "institution": "6a5489fffcd8ec4baac4aab5",
   "role": "instructor"
 }
 
-### Login
+### Login as admin/instructor
 POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
 {
-  "email": "steve@kiut.ac.tz",
+  "email": "admin@kiut.ac.tz",
   "password": "SecurePass123"
 }
 
-### Refresh token
-POST {{baseUrl}}/auth/refresh
+### List institutions (should show KIUT from seed script)
+GET {{baseUrl}}/institutions
 
-### Logout
-POST {{baseUrl}}/auth/logout
+### Create faculty (Computing, Business and Management and Social Sciences)
+POST {{baseUrl}}/faculties
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhNTQ5NDNhYjJmZjU4OTU2MmY0ZTcwMiIsInJvbGUiOiJpbnN0cnVjdG9yIiwiaWF0IjoxNzgzOTI5NTAwLCJleHAiOjE3ODM5MzA0MDB9.OtDS0Ds3g1Va64BqPPzbOC6ldoSOvrIJVGbXyhrtkjo
 
-### Logout all devices
-POST {{baseUrl}}/auth/logout-all
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhNTM1ZDM2NTE0OWUzOTA3YzZlYjUwYiIsInJvbGUiOiJpbnN0cnVjdG9yIiwiaWF0IjoxNzgzODUwMjUzLCJleHAiOjE3ODM4NTExNTN9.sgA1dgkiqT5T_0Ny93AVXQ8tevkrzbf-Zjxi74bZ2BM
+{
+  "name": "Faculty of Computing, Business and Management and Social Sciences",
+  "code": "FCBMSS",
+  "institution": "6a5489fffcd8ec4baac4aab5"
+}
 
-### Create course
+### List faculties for KIUT
+GET {{baseUrl}}/faculties?institution=6a5489fffcd8ec4baac4aab5
+
+### Create department (Computing and IT)
+POST {{baseUrl}}/departments
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhNTQ5NDNhYjJmZjU4OTU2MmY0ZTcwMiIsInJvbGUiOiJpbnN0cnVjdG9yIiwiaWF0IjoxNzgzOTI5NTAwLCJleHAiOjE3ODM5MzA0MDB9.OtDS0Ds3g1Va64BqPPzbOC6ldoSOvrIJVGbXyhrtkjo
+
+{
+  "name": "Department of Computing and Information Technology",
+  "code": "CIT",
+  "faculty": "6a549681e28059c94b140d33"
+}
+
+### List departments for a faculty
+GET {{baseUrl}}/departments?faculty=6a549681e28059c94b140d33
+
+### Create program (BSc Computer Science)
+POST {{baseUrl}}/programs
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhNTQ5NDNhYjJmZjU4OTU2MmY0ZTcwMiIsInJvbGUiOiJpbnN0cnVjdG9yIiwiaWF0IjoxNzgzOTI5NTAwLCJleHAiOjE3ODM5MzA0MDB9.OtDS0Ds3g1Va64BqPPzbOC6ldoSOvrIJVGbXyhrtkjo
+
+{
+  "name": "Bachelor of  Computer Science",
+  "code": "BCS",
+  "level": "bachelor",
+  "department": "6a5496aee28059c94b140d34",
+  "durationYears": 3
+}
+
+### List programs for a department
+GET {{baseUrl}}/programs?department=6a5496aee28059c94b140d34
+
+### List programs filtered by level
+GET {{baseUrl}}/programs?department=6a5496aee28059c94b140d34&level=bachelor
+
+### Create course (Data Structures, Year 2 Semester 1)
 POST {{baseUrl}}/courses
 Content-Type: application/json
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhNTM1ZDM2NTE0OWUzOTA3YzZlYjUwYiIsInJvbGUiOiJpbnN0cnVjdG9yIiwiaWF0IjoxNzgzODUwMjUzLCJleHAiOjE3ODM4NTExNTN9.sgA1dgkiqT5T_0Ny93AVXQ8tevkrzbf-Zjxi74bZ2BM
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhNTQ5NDNhYjJmZjU4OTU2MmY0ZTcwMiIsInJvbGUiOiJpbnN0cnVjdG9yIiwiaWF0IjoxNzgzOTI5NTAwLCJleHAiOjE3ODM5MzA0MDB9.OtDS0Ds3g1Va64BqPPzbOC6ldoSOvrIJVGbXyhrtkjo
 
 {
   "name": "Data Structures and Algorithms",
   "code": "CS201",
-  "institution": "KIUT"
+  "program": "6a5496eee28059c94b140d35",
+  "yearOfStudy": 2,
+  "semester": 1,
+  "creditHours": 3
 }
 
-### List courses
-GET {{baseUrl}}/courses
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhNTM1ZDM2NTE0OWUzOTA3YzZlYjUwYiIsInJvbGUiOiJpbnN0cnVjdG9yIiwiaWF0IjoxNzgzODY1ODEyLCJleHAiOjE3ODM4NjY3MTJ9.TGsBgofJBz3-ycZCZTbtabwk011zghXplunelrKW2xs
+### List courses for a program
+GET {{baseUrl}}/courses?program=6a5496eee28059c94b140d35
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhNTQ5NDNhYjJmZjU4OTU2MmY0ZTcwMiIsInJvbGUiOiJpbnN0cnVjdG9yIiwiaWF0IjoxNzgzOTI5NTAwLCJleHAiOjE3ODM5MzA0MDB9.OtDS0Ds3g1Va64BqPPzbOC6ldoSOvrIJVGbXyhrtkjo
 
-### Get single course
-GET {{baseUrl}}/courses/6a535d7c5149e3907c6eb50c
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhNTM1ZDM2NTE0OWUzOTA3YzZlYjUwYiIsInJvbGUiOiJpbnN0cnVjdG9yIiwiaWF0IjoxNzgzODUwMjUzLCJleHAiOjE3ODM4NTExNTN9.sgA1dgkiqT5T_0Ny93AVXQ8tevkrzbf-Zjxi74bZ2BM
+### List courses filtered by year and semester
+GET {{baseUrl}}/courses?program=6a5496eee28059c94b140d35&yearOfStudy=2&semester=1
+Content-Type: application/json
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhNTQ5NDNhYjJmZjU4OTU2MmY0ZTcwMiIsInJvbGUiOiJpbnN0cnVjdG9yIiwiaWF0IjoxNzgzOTI5NTAwLCJleHAiOjE3ODM5MzA0MDB9.OtDS0Ds3g1Va64BqPPzbOC6ldoSOvrIJVGbXyhrtkjo
+
+### ============ PAST PAPER UPLOAD + AI GENERATION ============
 
 ### Upload past paper
-POST {{baseUrl}}/courses/6a535d7c5149e3907c6eb50c/papers
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhNTM1ZDM2NTE0OWUzOTA3YzZlYjUwYiIsInJvbGUiOiJpbnN0cnVjdG9yIiwiaWF0IjoxNzgzODUwMjUzLCJleHAiOjE3ODM4NTExNTN9.sgA1dgkiqT5T_0Ny93AVXQ8tevkrzbf-Zjxi74bZ2BM
+POST {{baseUrl}}/courses/6a54977ce28059c94b140d36/papers
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhNTQ5NDNhYjJmZjU4OTU2MmY0ZTcwMiIsInJvbGUiOiJpbnN0cnVjdG9yIiwiaWF0IjoxNzgzOTI5NTAwLCJleHAiOjE3ODM5MzA0MDB9.OtDS0Ds3g1Va64BqPPzbOC6ldoSOvrIJVGbXyhrtkjo
 Content-Type: multipart/form-data; boundary=----boundary
 
 ------boundary
 Content-Disposition: form-data; name="year"
 
 2025
+------boundary
+Content-Disposition: form-data; name="semester"
+
+1
+------boundary
+Content-Disposition: form-data; name="examType"
+
+final
+------boundary
+Content-Disposition: form-data; name="section"
+
+A
 ------boundary
 Content-Disposition: form-data; name="file"; filename="paper.pdf"
 Content-Type: application/pdf
@@ -70,21 +131,61 @@ Content-Type: application/pdf
 ------boundary--
 
 ### List past papers for a course
-GET {{baseUrl}}/courses/6a535d7c5149e3907c6eb50c/papers
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhNTM1ZDM2NTE0OWUzOTA3YzZlYjUwYiIsInJvbGUiOiJpbnN0cnVjdG9yIiwiaWF0IjoxNzgzODUwMjUzLCJleHAiOjE3ODM4NTExNTN9.sgA1dgkiqT5T_0Ny93AVXQ8tevkrzbf-Zjxi74bZ2BM
+GET {{baseUrl}}/courses/6a54977ce28059c94b140d36/papers
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhNTQ5NDNhYjJmZjU4OTU2MmY0ZTcwMiIsInJvbGUiOiJpbnN0cnVjdG9yIiwiaWF0IjoxNzgzOTI4NDE5LCJleHAiOjE3ODM5MjkzMTl9.x9Whd-eRZrYbZjIts7MjIyQjhx7iss_zjrE0G_PYDao
 
-### Get single past paper
-GET {{baseUrl}}/courses/6a535d7c5149e3907c6eb50c/papers/6a5362fc1e7ca80aab836289
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhNTM1ZDM2NTE0OWUzOTA3YzZlYjUwYiIsInJvbGUiOiJpbnN0cnVjdG9yIiwiaWF0IjoxNzgzODUwMjUzLCJleHAiOjE3ODM4NTExNTN9.sgA1dgkiqT5T_0Ny93AVXQ8tevkrzbf-Zjxi74bZ2BM
+### List past papers filtered by exam type
+GET {{baseUrl}}/courses/6a54977ce28059c94b140d36/papers?examType=final&year=2025
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhNTQ5NDNhYjJmZjU4OTU2MmY0ZTcwMiIsInJvbGUiOiJpbnN0cnVjdG9yIiwiaWF0IjoxNzgzOTI4NDE5LCJleHAiOjE3ODM5MjkzMTl9.x9Whd-eRZrYbZjIts7MjIyQjhx7iss_zjrE0G_PYDao
 
 ### Trigger AI question generation
-POST {{baseUrl}}/courses/6a535d7c5149e3907c6eb50c/papers/6a5362fc1e7ca80aab836289/generate
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhNTM1ZDM2NTE0OWUzOTA3YzZlYjUwYiIsInJvbGUiOiJpbnN0cnVjdG9yIiwiaWF0IjoxNzgzODUwMjUzLCJleHAiOjE3ODM4NTExNTN9.sgA1dgkiqT5T_0Ny93AVXQ8tevkrzbf-Zjxi74bZ2BM
+POST {{baseUrl}}/courses/PASTE_COURSE_ID_HERE/papers/PASTE_PAPER_ID_HERE/generate
+Authorization: Bearer PASTE_ACCESS_TOKEN_HERE
 
-### List questions for a course (check AI-generated ones)
-GET {{baseUrl}}/courses/6a535d7c5149e3907c6eb50c/questions
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhNTM1ZDM2NTE0OWUzOTA3YzZlYjUwYiIsInJvbGUiOiJpbnN0cnVjdG9yIiwiaWF0IjoxNzgzODUwMjUzLCJleHAiOjE3ODM4NTExNTN9.sgA1dgkiqT5T_0Ny93AVXQ8tevkrzbf-Zjxi74bZ2BM
+### Get past paper (check generatedQuestions populated)
+GET {{baseUrl}}/courses/PASTE_COURSE_ID_HERE/papers/PASTE_PAPER_ID_HERE
+Authorization: Bearer PASTE_ACCESS_TOKEN_HERE
+
+### ============ QUESTION BROWSING ============
+
+### List all questions for a course
+GET {{baseUrl}}/courses/PASTE_COURSE_ID_HERE/questions
+Authorization: Bearer PASTE_ACCESS_TOKEN_HERE
+
+### List questions filtered by topic
+GET {{baseUrl}}/courses/PASTE_COURSE_ID_HERE/questions?topic=Sorting Algorithms
+Authorization: Bearer PASTE_ACCESS_TOKEN_HERE
 
 ### Approve a generated question
-PATCH {{baseUrl}}/courses/6a535d7c5149e3907c6eb50c/questions/6a5364591e7ca80aab83628d/approve
-Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhNTM1ZDM2NTE0OWUzOTA3YzZlYjUwYiIsInJvbGUiOiJpbnN0cnVjdG9yIiwiaWF0IjoxNzgzODUwMjUzLCJleHAiOjE3ODM4NTExNTN9.sgA1dgkiqT5T_0Ny93AVXQ8tevkrzbf-Zjxi74bZ2BM
+PATCH {{baseUrl}}/courses/PASTE_COURSE_ID_HERE/questions/PASTE_QUESTION_ID_HERE/approve
+Authorization: Bearer PASTE_ACCESS_TOKEN_HERE
+
+### ============ STUDENT REGISTRATION (full hierarchy selection) ============
+
+### Register as student, tied to specific program/year/semester
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "name": "Test Student",
+  "email": "student@kiut.ac.tz",
+  "password": "SecurePass123",
+  "institution": "6a5489fffcd8ec4baac4aab5",
+  "program": "6a5496eee28059c94b140d35",
+  "currentYear": 2,
+  "currentSemester": 1,
+  "role": "student"
+}
+
+### Login as student
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "student@kiut.ac.tz",
+  "password": "SecurePass123"
+}
+
+### Student browses their own courses (using their program/year/semester)
+GET {{baseUrl}}/courses?program=6a5496eee28059c94b140d35&yearOfStudy=2&semester=1
+Authorization: Bearer PASTE_STUDENT_ACCESS_TOKEN_HERE

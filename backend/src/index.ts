@@ -87,10 +87,22 @@ const start = async () => {
     const { globalLimiter } =
       await import("./middleware/rateLimit.middleware.js");
     const { default: authRoutes } = await import("./routes/auth.routes.js");
+    const { default: institutionRoutes } =
+      await import("./routes/institution.routes.js");
+    const { default: facultyRoutes } =
+      await import("./routes/faculty.routes.js");
+    const { default: departmentRoutes } =
+      await import("./routes/department.routes.js");
+    const { default: programRoutes } =
+      await import("./routes/program.routes.js");
     const { default: courseRoutes } = await import("./routes/course.routes.js");
 
     app.use(globalLimiter);
     app.use("/api/auth", authRoutes);
+    app.use("/api/institutions", institutionRoutes);
+    app.use("/api/faculties", facultyRoutes);
+    app.use("/api/departments", departmentRoutes);
+    app.use("/api/programs", programRoutes);
     app.use("/api/courses", courseRoutes);
 
     app.use(notFoundHandler);

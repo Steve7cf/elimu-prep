@@ -8,8 +8,13 @@ import type {
 } from "../types/course";
 import { mapCourse, mapPaper } from "../types/course";
 
-export async function listCourses(): Promise<Course[]> {
-  const { data } = await api.get<{ courses: RawCourse[] }>("/courses");
+export async function listCourses(
+  program: string,
+  filters?: { yearOfStudy?: number; semester?: number },
+): Promise<Course[]> {
+  const { data } = await api.get<{ courses: RawCourse[] }>("/courses", {
+    params: { program, ...filters },
+  });
   return data.courses.map(mapCourse);
 }
 

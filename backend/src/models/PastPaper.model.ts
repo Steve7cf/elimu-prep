@@ -5,10 +5,14 @@ export type ProcessingStatus =
   | "processing"
   | "completed"
   | "failed";
+export type ExamType = "midterm" | "final" | "quiz" | "assignment";
 
 export interface IPastPaper extends Document {
   course: mongoose.Types.ObjectId;
   year: number;
+  semester: number;
+  examType: ExamType;
+  section?: string;
   uploadedBy: mongoose.Types.ObjectId;
   cloudinaryUrl: string;
   cloudinaryPublicId: string;
@@ -26,6 +30,13 @@ const pastPaperSchema = new Schema<IPastPaper>(
       min: 2000,
       max: new Date().getFullYear(),
     },
+    semester: { type: Number, required: true, min: 1, max: 2 },
+    examType: {
+      type: String,
+      enum: ["midterm", "final", "quiz", "assignment"],
+      required: true,
+    },
+    section: { type: String, trim: true, uppercase: true },
     uploadedBy: { type: Schema.Types.ObjectId, ref: "User", required: true },
     cloudinaryUrl: { type: String, required: true },
     cloudinaryPublicId: { type: String, required: true },
@@ -40,7 +51,7 @@ const pastPaperSchema = new Schema<IPastPaper>(
   { timestamps: true },
 );
 
-pastPaperSchema.index({ course: 1, year: -1 });
+pastPaperSchema.index({ course: 1, year: -1, semester: 1 });
 pastPaperSchema.index({ processingStatus: 1 });
 
 export const PastPaper: Model<IPastPaper> = mongoose.model<IPastPaper>(

@@ -31,12 +31,13 @@ export const createQuestion = async (
 
 export const listQuestions = async (
   courseId: string,
-  options: { topic?: string; approvedOnly: boolean },
+  options: { topic?: string; approvedOnly: boolean; pastPaper?: string },
 ) => {
   const filter: Record<string, unknown> = { course: courseId };
 
   if (options.topic) filter.topic = options.topic;
   if (options.approvedOnly) filter.approved = true;
+  if (options.pastPaper) filter.pastPaper = options.pastPaper; // NEW
 
   return Question.find(filter).sort({ createdAt: -1 });
 };

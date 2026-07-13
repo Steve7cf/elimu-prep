@@ -4,6 +4,7 @@ export type QuestionSource = "ai" | "manual";
 
 export interface IQuestion extends Document {
   course: mongoose.Types.ObjectId;
+  pastPaper?: mongoose.Types.ObjectId; // NEW — undefined for manually-authored questions
   topic: string;
   text: string;
   options: string[];
@@ -18,6 +19,7 @@ export interface IQuestion extends Document {
 const questionSchema = new Schema<IQuestion>(
   {
     course: { type: Schema.Types.ObjectId, ref: "Course", required: true },
+    pastPaper: { type: Schema.Types.ObjectId, ref: "PastPaper" }, // NEW, not required — manual questions have none
     topic: { type: String, required: true, trim: true },
     text: { type: String, required: true, trim: true },
     options: {
@@ -45,6 +47,7 @@ const questionSchema = new Schema<IQuestion>(
 
 questionSchema.index({ course: 1, topic: 1 });
 questionSchema.index({ course: 1, approved: 1 });
+questionSchema.index({ pastPaper: 1 }); // NEW — this is now the primary lookup for question review
 
 export const Question: Model<IQuestion> = mongoose.model<IQuestion>(
   "Question",
