@@ -1,4 +1,6 @@
 import { User } from "../models/User.model.js";
+import { Institution } from "../models/Institution.model.js";
+import { Program } from "../models/Program.model.js";
 import { AppError } from "../utils/AppError.js";
 import {
   signAccessToken,
@@ -16,11 +18,26 @@ export const registerUser = async (input: RegisterInput) => {
     throw new AppError("Email already registered", 409);
   }
 
+  const institution = await Institution.findById(input.institution);
+  if (!institution || !institution.isActive) {
+    throw new AppError("Invalid institution", 400);
+  }
+
+  if (input.program) {
+    const program = await Program.findById(input.program);
+    if (!program || !program.isActive) {
+      throw new AppError("Invalid program", 400);
+    }
+  }
+
   const user = await User.create({
     name: input.name,
     email: input.email,
     password: input.password,
     institution: input.institution,
+    program: input.program,
+    currentYear: input.currentYear,
+    currentSemester: input.currentSemester,
     role: input.role ?? "student",
   });
 
