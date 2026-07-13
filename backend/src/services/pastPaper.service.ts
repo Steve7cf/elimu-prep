@@ -1,6 +1,7 @@
 import { Readable } from "node:stream";
 import type { Types } from "mongoose";
-import { PastPaper } from "../models/PastPaper.model.js";
+import type { UploadApiErrorResponse, UploadApiResponse } from "cloudinary";
+import { PastPaper, type ExamType } from "../models/PastPaper.model.js";
 import { Question } from "../models/Question.model.js";
 import { Course } from "../models/Course.model.js";
 import { AppError } from "../utils/AppError.js";
@@ -8,12 +9,21 @@ import { cloudinary } from "../config/cloudinary.js";
 import { extractTextFromPdf, chunkText } from "../utils/pdfExtractor.js";
 import { generateQuestionsFromText } from "./ai.service.js";
 import { redisClient } from "../config/redis.js";
-import type { UploadApiErrorResponse, UploadApiResponse } from "cloudinary";
 
 const GENERATION_LOCK_PREFIX = "lock:paper-gen:";
 const LOCK_TTL_SECONDS = 300;
 const EXTRACTED_TEXT_PREFIX = "paper-text:";
 const EXTRACTED_TEXT_TTL_SECONDS = 24 * 60 * 60;
+
+interface UploadPastPaperInput {
+  buffer: Buffer;
+  courseId: string;
+  year: number;
+  semester: number;
+  examType: ExamType;
+  section?: string;
+  uploadedBy: string;
+}
 
 const uploadBufferToCloudinary = (
   buffer: Buffer,
@@ -34,27 +44,25 @@ const uploadBufferToCloudinary = (
   });
 };
 
-export const uploadPastPaper = async (
-  buffer: Buffer,
-  courseId: string,
-  year: number,
-  uploadedBy: string,
-) => {
-  const course = await Course.findById(courseId);
+export const uploadPastPaper = async (input: UploadPastPaperInput) => {
+  const course = await Course.findById(input.courseId);
   if (!course) {
     throw new AppError("Course not found", 404);
   }
 
-  const extractedText = await extractTextFromPdf(buffer);
+  const extractedText = await extractTextFromPdf(input.buffer);
   const { url, publicId } = await uploadBufferToCloudinary(
-    buffer,
-    `elimu-prep/past-papers/${courseId}`,
+    input.buffer,
+    `elimu-prep/past-papers/${input.courseId}`,
   );
 
   const paper = await PastPaper.create({
-    course: courseId,
-    year,
-    uploadedBy,
+    course: input.courseId,
+    year: input.year,
+    semester: input.semester,
+    examType: input.examType,
+    section: input.section,
+    uploadedBy: input.uploadedBy,
     cloudinaryUrl: url,
     cloudinaryPublicId: publicId,
     processingStatus: "pending",
@@ -114,8 +122,12 @@ export const triggerQuestionGeneration = async (
     const chunks = chunkText(text);
     const generatedQuestionIds: Types.ObjectId[] = [];
 
+    const existingTopics = await Question.distinct("topic", {
+      course: paper.course,
+    });
+
     for (const chunk of chunks) {
-      const generated = await generateQuestionsFromText(chunk);
+      const generated = await generateQuestionsFromText(chunk, existingTopics);
 
       for (const q of generated) {
         const question = await Question.create({
@@ -131,6 +143,9 @@ export const triggerQuestionGeneration = async (
         });
 
         generatedQuestionIds.push(question._id);
+        if (!existingTopics.includes(q.topic)) {
+          existingTopics.push(q.topic);
+        }
       }
     }
 
@@ -164,6 +179,14 @@ export const getPastPaper = async (id: string) => {
   return paper;
 };
 
-export const listPastPapers = async (courseId: string) => {
-  return PastPaper.find({ course: courseId }).sort({ year: -1, createdAt: -1 });
+export const listPastPapers = async (
+  courseId: string,
+  filters: { year?: number; semester?: number; examType?: ExamType },
+) => {
+  const filter: Record<string, unknown> = { course: courseId };
+  if (filters.year) filter.year = filters.year;
+  if (filters.semester) filter.semester = filters.semester;
+  if (filters.examType) filter.examType = filters.examType;
+
+  return PastPaper.find(filter).sort({ year: -1, semester: -1, createdAt: -1 });
 };

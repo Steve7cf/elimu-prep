@@ -2,6 +2,9 @@ import type { Request, Response } from "express";
 import { catchAsync } from "../utils/catchAsync.js";
 import { AppError } from "../utils/AppError.js";
 import * as pastPaperService from "../services/pastPaper.service.js";
+import type { ExamType } from "../models/PastPaper.model.js";
+
+const VALID_EXAM_TYPES: ExamType[] = ["midterm", "final", "quiz", "assignment"];
 
 export const uploadPastPaper = catchAsync(
   async (req: Request<{ courseId: string }>, res: Response) => {
@@ -14,12 +17,25 @@ export const uploadPastPaper = catchAsync(
       throw new AppError("Invalid year", 400);
     }
 
-    const paper = await pastPaperService.uploadPastPaper(
-      req.file.buffer,
-      req.params.courseId,
+    const semester = Number(req.body.semester);
+    if (![1, 2].includes(semester)) {
+      throw new AppError("Invalid semester", 400);
+    }
+
+    const examType = req.body.examType as ExamType;
+    if (!VALID_EXAM_TYPES.includes(examType)) {
+      throw new AppError("Invalid exam type", 400);
+    }
+
+    const paper = await pastPaperService.uploadPastPaper({
+      buffer: req.file.buffer,
+      courseId: req.params.courseId,
       year,
-      req.user!.id,
-    );
+      semester,
+      examType,
+      section: req.body.section,
+      uploadedBy: req.user!.id,
+    });
 
     res.status(201).json({ paper });
   },
@@ -44,7 +60,21 @@ export const getPastPaper = catchAsync(
 
 export const listPastPapers = catchAsync(
   async (req: Request<{ courseId: string }>, res: Response) => {
-    const papers = await pastPaperService.listPastPapers(req.params.courseId);
+    const year = req.query.year ? Number(req.query.year) : undefined;
+    const semester = req.query.semester
+      ? Number(req.query.semester)
+      : undefined;
+    const examType =
+      typeof req.query.examType === "string"
+        ? (req.query.examType as ExamType)
+        : undefined;
+
+    const papers = await pastPaperService.listPastPapers(req.params.courseId, {
+      year,
+      semester,
+      examType,
+    });
+
     res.status(200).json({ papers });
   },
 );
