@@ -5,6 +5,20 @@ export interface User {
   name: string;
   email: string;
   institution: string;
+  program?: string;
+  currentYear?: number;
+  currentSemester?: number;
+  role: UserRole;
+}
+
+export interface RegisterPayload {
+  name: string;
+  email: string;
+  password: string;
+  institution: string;
+  program?: string;
+  currentYear?: number;
+  currentSemester?: number;
   role: UserRole;
 }
 
@@ -16,12 +30,4 @@ export interface AuthResponse {
 export interface LoginPayload {
   email: string;
   password: string;
-}
-
-export interface RegisterPayload {
-  name: string;
-  email: string;
-  password: string;
-  institution: string;
-  role: UserRole;
 }

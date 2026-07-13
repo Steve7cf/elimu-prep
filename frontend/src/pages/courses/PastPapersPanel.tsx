@@ -9,7 +9,7 @@ const statusTone: Record<
 > = {
   pending: "neutral",
   processing: "warning",
-  ready: "success",
+  completed: "success",
   failed: "danger",
 };
 
@@ -28,34 +28,32 @@ export function PastPapersPanel({ papers }: PastPapersPanelProps) {
 
   return (
     <div className="mt-4 space-y-3">
-      {papers.map((paper) => {
-        return (
-          <Card key={paper.id} className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <FileText className="h-5 w-5 text-accent dark:text-accent-dark" />
-              <div>
-                <p className="text-sm font-medium text-ink dark:text-ink-dark">
-                  {paper.year} past paper
-                </p>
-                <div className="mt-1 flex items-center gap-2">
-                  <Badge
-                    label={paper.processingStatus}
-                    tone={statusTone[paper.processingStatus]}
-                  />
-                  <a
-                    href={paper.cloudinaryUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-xs font-medium text-accent dark:text-accent-dark"
-                  >
-                    View PDF
-                  </a>
-                </div>
+      {papers.map((paper) => (
+        <Card key={paper.id} className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <FileText className="h-5 w-5 text-accent dark:text-accent-dark" />
+            <div>
+              <p className="text-sm font-medium text-ink dark:text-ink-dark">
+                {paper.year} past paper
+              </p>
+              <div className="mt-1 flex items-center gap-2">
+                <Badge
+                  label={paper.processingStatus}
+                  tone={statusTone[paper.processingStatus]}
+                />
+                <a
+                  href={paper.cloudinaryUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-xs font-medium text-accent dark:text-accent-dark"
+                >
+                  View PDF
+                </a>
               </div>
             </div>
-          </Card>
-        );
-      })}
+          </div>
+        </Card>
+      ))}
     </div>
   );
 }

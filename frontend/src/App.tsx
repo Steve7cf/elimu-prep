@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import { AuthProvider } from "./context/AuthProvider";
 import { ProtectedRoute } from "./routes/ProtectedRoute";
+import { ProgramProvider } from "./context/ProgramProvider";
 
 const LandingPage = lazy(() =>
   import("./pages/LandingPage").then((m) => ({ default: m.LandingPage })),
@@ -49,33 +50,38 @@ export default function App() {
   return (
     <BrowserRouter>
       <AuthProvider>
-        <Suspense fallback={<PageFallback />}>
-          <Routes>
-            <Route path="/" element={<LandingPage />} />
-            <Route path="/login" element={<LoginPage />} />
-            <Route path="/register" element={<RegisterPage />} />
+        <ProgramProvider>
+          <Suspense fallback={<PageFallback />}>
+            <Routes>
+              <Route path="/" element={<LandingPage />} />
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
 
-            <Route element={<ProtectedRoute />}>
-              <Route path="/dashboard" element={<DashboardPage />} />
-              <Route path="/courses" element={<CoursesPage />} />
-              <Route path="/courses/:courseId" element={<CourseDetailPage />} />
-              <Route
-                path="/courses/:courseId/question-bank"
-                element={<QuestionBankPage />}
-              />
-              <Route
-                element={
-                  <ProtectedRoute allowedRoles={["instructor", "admin"]} />
-                }
-              >
+              <Route element={<ProtectedRoute />}>
+                <Route path="/dashboard" element={<DashboardPage />} />
+                <Route path="/courses" element={<CoursesPage />} />
+                <Route
+                  path="/courses/:courseId"
+                  element={<CourseDetailPage />}
+                />
                 <Route
                   path="/courses/:courseId/question-bank"
                   element={<QuestionBankPage />}
                 />
+                <Route
+                  element={
+                    <ProtectedRoute allowedRoles={["instructor", "admin"]} />
+                  }
+                >
+                  <Route
+                    path="/courses/:courseId/question-bank"
+                    element={<QuestionBankPage />}
+                  />
+                </Route>
               </Route>
-            </Route>
-          </Routes>
-        </Suspense>
+            </Routes>
+          </Suspense>
+        </ProgramProvider>
       </AuthProvider>
     </BrowserRouter>
   );
