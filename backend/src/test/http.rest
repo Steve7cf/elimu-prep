@@ -32,7 +32,7 @@ GET {{baseUrl}}/institutions
 ### Create faculty (Computing, Business and Management and Social Sciences)
 POST {{baseUrl}}/faculties
 Content-Type: application/json
-Authorization: Bearer PASTE_ACCESS_TOKEN_HERE
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhNTQ5NDNhYjJmZjU4OTU2MmY0ZTcwMiIsInJvbGUiOiJpbnN0cnVjdG9yIiwiaWF0IjoxNzgzOTI3ODk4LCJleHAiOjE3ODM5Mjg3OTh9.t_WqPkQjcqqpkc_PIC7q9Hj5Qt5CuR6GByeOEvrGsFw
 
 {
   "name": "Faculty of Computing, Business and Management and Social Sciences",
@@ -46,7 +46,7 @@ GET {{baseUrl}}/faculties?institution=6a5489fffcd8ec4baac4aab5
 ### Create department (Computing and IT)
 POST {{baseUrl}}/departments
 Content-Type: application/json
-Authorization: Bearer PASTE_ACCESS_TOKEN_HERE
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhNTQ5NDNhYjJmZjU4OTU2MmY0ZTcwMiIsInJvbGUiOiJpbnN0cnVjdG9yIiwiaWF0IjoxNzgzOTI3ODk4LCJleHAiOjE3ODM5Mjg3OTh9.t_WqPkQjcqqpkc_PIC7q9Hj5Qt5CuR6GByeOEvrGsFw
 
 {
   "name": "Department of Computing and Information Technology",
@@ -60,7 +60,7 @@ GET {{baseUrl}}/departments?faculty=PASTE_FACULTY_ID_HERE
 ### Create program (BSc Computer Science)
 POST {{baseUrl}}/programs
 Content-Type: application/json
-Authorization: Bearer PASTE_ACCESS_TOKEN_HERE
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhNTQ5NDNhYjJmZjU4OTU2MmY0ZTcwMiIsInJvbGUiOiJpbnN0cnVjdG9yIiwiaWF0IjoxNzgzOTI3ODk4LCJleHAiOjE3ODM5Mjg3OTh9.t_WqPkQjcqqpkc_PIC7q9Hj5Qt5CuR6GByeOEvrGsFw
 
 {
   "name": "Bachelor of Science in Computer Science",
@@ -79,7 +79,7 @@ GET {{baseUrl}}/programs?department=PASTE_DEPARTMENT_ID_HERE&level=bachelor
 ### Create course (Data Structures, Year 2 Semester 1)
 POST {{baseUrl}}/courses
 Content-Type: application/json
-Authorization: Bearer PASTE_ACCESS_TOKEN_HERE
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhNTQ5NDNhYjJmZjU4OTU2MmY0ZTcwMiIsInJvbGUiOiJpbnN0cnVjdG9yIiwiaWF0IjoxNzgzOTI3ODk4LCJleHAiOjE3ODM5Mjg3OTh9.t_WqPkQjcqqpkc_PIC7q9Hj5Qt5CuR6GByeOEvrGsFw
 
 {
   "name": "Data Structures and Algorithms",
@@ -100,7 +100,7 @@ GET {{baseUrl}}/courses?program=PASTE_PROGRAM_ID_HERE&yearOfStudy=2&semester=1
 
 ### Upload past paper
 POST {{baseUrl}}/courses/PASTE_COURSE_ID_HERE/papers
-Authorization: Bearer PASTE_ACCESS_TOKEN_HERE
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhNTQ5NDNhYjJmZjU4OTU2MmY0ZTcwMiIsInJvbGUiOiJpbnN0cnVjdG9yIiwiaWF0IjoxNzgzOTI3ODk4LCJleHAiOjE3ODM5Mjg3OTh9.t_WqPkQjcqqpkc_PIC7q9Hj5Qt5CuR6GByeOEvrGsFw
 Content-Type: multipart/form-data; boundary=----boundary
 
 ------boundary
@@ -128,11 +128,11 @@ Content-Type: application/pdf
 
 ### List past papers for a course
 GET {{baseUrl}}/courses/PASTE_COURSE_ID_HERE/papers
-Authorization: Bearer PASTE_ACCESS_TOKEN_HERE
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhNTQ5NDNhYjJmZjU4OTU2MmY0ZTcwMiIsInJvbGUiOiJpbnN0cnVjdG9yIiwiaWF0IjoxNzgzOTI3ODk4LCJleHAiOjE3ODM5Mjg3OTh9.t_WqPkQjcqqpkc_PIC7q9Hj5Qt5CuR6GByeOEvrGsFw
 
 ### List past papers filtered by exam type
 GET {{baseUrl}}/courses/PASTE_COURSE_ID_HERE/papers?examType=final&year=2025
-Authorization: Bearer PASTE_ACCESS_TOKEN_HERE
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjZhNTQ5NDNhYjJmZjU4OTU2MmY0ZTcwMiIsInJvbGUiOiJpbnN0cnVjdG9yIiwiaWF0IjoxNzgzOTI3ODk4LCJleHAiOjE3ODM5Mjg3OTh9.t_WqPkQjcqqpkc_PIC7q9Hj5Qt5CuR6GByeOEvrGsFw
 
 ### Trigger AI question generation
 POST {{baseUrl}}/courses/PASTE_COURSE_ID_HERE/papers/PASTE_PAPER_ID_HERE/generate

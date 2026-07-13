@@ -12,17 +12,19 @@ const router = Router();
 router.get("/", programController.listPrograms);
 router.get("/:id", programController.getProgram);
 
-router.use(protect, restrictTo("admin"));
+router.use(protect);
 router.post(
   "/",
+  restrictTo("instructor", "admin"),
   validate(createProgramSchema),
   programController.createProgram,
 );
 router.patch(
   "/:id",
+  restrictTo("admin"),
   validate(updateProgramSchema),
   programController.updateProgram,
 );
-router.delete("/:id", programController.deleteProgram);
+router.delete("/:id", restrictTo("admin"), programController.deleteProgram);
 
 export default router;

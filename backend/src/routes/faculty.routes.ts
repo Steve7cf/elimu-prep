@@ -12,17 +12,19 @@ const router = Router();
 router.get("/", facultyController.listFaculties);
 router.get("/:id", facultyController.getFaculty);
 
-router.use(protect, restrictTo("admin"));
+router.use(protect);
 router.post(
   "/",
+  restrictTo("instructor", "admin"),
   validate(createFacultySchema),
   facultyController.createFaculty,
 );
 router.patch(
   "/:id",
+  restrictTo("admin"),
   validate(updateFacultySchema),
   facultyController.updateFaculty,
 );
-router.delete("/:id", facultyController.deleteFaculty);
+router.delete("/:id", restrictTo("admin"), facultyController.deleteFaculty);
 
 export default router;
