@@ -11,7 +11,15 @@ export interface GeneratedQuestion {
   topic: string;
 }
 
-const SYSTEM_PROMPT = `You are an exam question generator for university-level courses. Given raw text extracted from a past exam paper, generate multiple-choice questions that test the same concepts.
+const buildSystemPrompt = (
+  existingTopics: string[],
+) => `You are an exam question generator for university-level courses. Given raw text extracted from a past exam paper, generate multiple-choice questions that test the same concepts.
+
+${
+  existingTopics.length > 0
+    ? `This course already has these topics: ${existingTopics.join(", ")}. Reuse an existing topic name exactly when the question fits it. Only introduce a new topic name if none of the existing ones fit.`
+    : "This is the first paper for this course, so establish clear, reusable topic names."
+}
 
 Respond with ONLY a JSON array, no preamble, no markdown fences. Each item must match exactly:
 {
@@ -26,12 +34,13 @@ Generate 3-6 questions per chunk of text, covering distinct concepts. Do not rep
 
 export const generateQuestionsFromText = async (
   text: string,
+  existingTopics: string[] = [],
 ): Promise<GeneratedQuestion[]> => {
   const response = await genAI.models.generateContent({
     model: "gemini-3.5-flash",
     contents: text,
     config: {
-      systemInstruction: SYSTEM_PROMPT,
+      systemInstruction: buildSystemPrompt(existingTopics),
       thinkingConfig: {
         thinkingLevel: ThinkingLevel.LOW,
       },
