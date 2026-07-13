@@ -31,6 +31,11 @@ const CourseDetailPage = lazy(() =>
     default: m.CourseDetailPage,
   })),
 );
+const QuestionBankPage = lazy(() =>
+  import("./pages/courses/QuestionBankPage").then((m) => ({
+    default: m.QuestionBankPage,
+  })),
+);
 
 function PageFallback() {
   return (
@@ -52,11 +57,22 @@ export default function App() {
 
             <Route element={<ProtectedRoute />}>
               <Route path="/dashboard" element={<DashboardPage />} />
-            </Route>
-            <Route element={<ProtectedRoute />}>
-              <Route path="/dashboard" element={<DashboardPage />} />
               <Route path="/courses" element={<CoursesPage />} />
               <Route path="/courses/:courseId" element={<CourseDetailPage />} />
+              <Route
+                path="/courses/:courseId/question-bank"
+                element={<QuestionBankPage />}
+              />
+              <Route
+                element={
+                  <ProtectedRoute allowedRoles={["instructor", "admin"]} />
+                }
+              >
+                <Route
+                  path="/courses/:courseId/question-bank"
+                  element={<QuestionBankPage />}
+                />
+              </Route>
             </Route>
           </Routes>
         </Suspense>

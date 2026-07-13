@@ -137,7 +137,7 @@ function InstructorDashboard() {
 
       <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {courses.slice(0, 6).map((course) => (
-          <Link key={course.id} to={`/courses/${course.id}`}>
+          <Link key={course.id} to={`/courses/${course.id}/question-bank`}>
             <Card className="h-full transition-colors hover:border-accent dark:hover:border-accent-dark">
               <Users className="h-5 w-5 text-accent dark:text-accent-dark" />
               <h3 className="mt-3 font-display text-base font-semibold text-ink dark:text-ink-dark">

@@ -16,11 +16,14 @@ export const listQuestions = catchAsync(
   async (req: Request<{ courseId: string }>, res: Response) => {
     const topic =
       typeof req.query.topic === "string" ? req.query.topic : undefined;
+    const pastPaper =
+      typeof req.query.pastPaper === "string" ? req.query.pastPaper : undefined; // NEW
     const approvedOnly = req.user!.role === "student";
 
     const questions = await questionService.listQuestions(req.params.courseId, {
       topic,
       approvedOnly,
+      pastPaper, // NEW
     });
 
     res.status(200).json({ questions });
