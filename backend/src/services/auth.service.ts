@@ -1,6 +1,7 @@
 import { User } from "../models/User.model.js";
 import { Institution } from "../models/Institution.model.js";
 import { Program } from "../models/Program.model.js";
+import { Enrollment } from "../models/Enrollment.js";
 import { AppError } from "../utils/AppError.js";
 import {
   signAccessToken,
@@ -23,6 +24,12 @@ export const registerUser = async (input: RegisterInput) => {
     throw new AppError("Invalid institution", 400);
   }
 
+  const role = input.role ?? "student";
+
+  if (role === "student" && !input.program) {
+    throw new AppError("Program is required for student registration", 400);
+  }
+
   if (input.program) {
     const program = await Program.findById(input.program);
     if (!program || !program.isActive) {
@@ -35,11 +42,17 @@ export const registerUser = async (input: RegisterInput) => {
     email: input.email,
     password: input.password,
     institution: input.institution,
-    program: input.program,
-    currentYear: input.currentYear,
-    currentSemester: input.currentSemester,
-    role: input.role ?? "student",
+    role,
   });
+
+  if (role === "student") {
+    await Enrollment.create({
+      student: user.id,
+      program: input.program,
+      year: input.currentYear ?? 1,
+      semester: input.currentSemester ?? 1,
+    });
+  }
 
   const accessToken = signAccessToken({ id: user.id, role: user.role });
   const refreshToken = signRefreshToken({

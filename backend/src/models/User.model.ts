@@ -9,10 +9,6 @@ export interface IUser extends Document {
   password: string;
   role: UserRole;
   institution: mongoose.Types.ObjectId;
-  program?: mongoose.Types.ObjectId;
-  currentYear?: number;
-  currentSemester?: number;
-  enrolledCourses: mongoose.Types.ObjectId[];
   refreshTokenVersion: number;
   isActive: boolean;
   lastLoginAt?: Date;
@@ -41,10 +37,6 @@ const userSchema = new Schema<IUser>(
       ref: "Institution",
       required: true,
     },
-    program: { type: Schema.Types.ObjectId, ref: "Program" },
-    currentYear: { type: Number, min: 1, max: 7 },
-    currentSemester: { type: Number, min: 1, max: 2 },
-    enrolledCourses: [{ type: Schema.Types.ObjectId, ref: "Course" }],
     refreshTokenVersion: { type: Number, default: 0 },
     isActive: { type: Boolean, default: true },
     lastLoginAt: { type: Date },
