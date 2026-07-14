@@ -1,10 +1,10 @@
 import type React from "react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Plus, BookOpen, X } from "lucide-react";
 import { AxiosError } from "axios";
 import { useAuth } from "../../hooks/useAuth";
-import { useCourses } from "../../hooks/useCourses";
+import { useMyCourses } from "../../hooks/useCourses";
 import { createCourse } from "../../api/courses";
 import {
   listFaculties,
@@ -25,10 +25,7 @@ function extractMessage(err: unknown, fallback: string): string {
 
 export function CoursesPage() {
   const { user } = useAuth();
-  const [programId, setProgramId] = useState("");
-  const { courses, isLoading, error, refetch } = useCourses(
-    programId || undefined,
-  );
+  const { courses, isLoading, error, refetch } = useMyCourses();
   const [isCreateOpen, setIsCreateOpen] = useState(false);
 
   const canCreate = user?.role === "instructor" || user?.role === "admin";
@@ -36,11 +33,9 @@ export function CoursesPage() {
   return (
     <AppShell>
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="font-display text-2xl font-semibold text-ink dark:text-ink-dark">
-            Courses
-          </h1>
-        </div>
+        <h1 className="font-display text-2xl font-semibold text-ink dark:text-ink-dark">
+          Courses
+        </h1>
         {canCreate && (
           <Button variant="primary" onClick={() => setIsCreateOpen(true)}>
             <Plus className="h-4 w-4" />
@@ -48,12 +43,6 @@ export function CoursesPage() {
           </Button>
         )}
       </div>
-
-      <ProgramSelector
-        institutionId={user?.institution}
-        value={programId}
-        onChange={setProgramId}
-      />
 
       {isCreateOpen && (
         <CreateCourseForm
@@ -66,15 +55,7 @@ export function CoursesPage() {
         />
       )}
 
-      {!programId && (
-        <Card className="mt-8">
-          <p className="text-sm text-ink-secondary dark:text-ink-secondary-dark">
-            Select a program above to see its courses.
-          </p>
-        </Card>
-      )}
-
-      {programId && isLoading && (
+      {isLoading && (
         <p className="mt-8 text-sm text-ink-secondary dark:text-ink-secondary-dark">
           Loading courses…
         </p>
@@ -86,20 +67,17 @@ export function CoursesPage() {
         </p>
       )}
 
-      {programId && !isLoading && !error && courses.length === 0 && (
+      {!isLoading && !error && courses.length === 0 && (
         <Card className="mt-8">
           <p className="text-sm text-ink-secondary dark:text-ink-secondary-dark">
-            No courses yet.{" "}
-            {canCreate
-              ? "Create your first course to get started."
-              : "Check back once your instructor adds one."}
+            You're not assigned to any courses yet.
           </p>
         </Card>
       )}
 
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {courses.map((course) => (
-          <Link key={course.id} to={`/courses/${course.id}`}>
+          <Link key={course.id} to={`/courses/${course.id}/question-bank`}>
             <Card className="h-full transition-colors hover:border-accent dark:hover:border-accent-dark">
               <BookOpen className="h-5 w-5 text-accent dark:text-accent-dark" />
               <h3 className="mt-3 font-display text-base font-semibold text-ink dark:text-ink-dark">
@@ -131,57 +109,29 @@ function ProgramSelector({
   const [departmentId, setDepartmentId] = useState("");
   const [programs, setPrograms] = useState<Program[]>([]);
 
-  useEffect(() => {
-    let isActive = true;
-    Promise.resolve().then(() => {
-      if (!institutionId) return;
-      listFaculties(institutionId).then((data) => {
-        if (isActive) setFaculties(data);
-      });
-    });
-    return () => {
-      isActive = false;
-    };
-  }, [institutionId]);
+  useState(() => {
+    if (!institutionId) return;
+    listFaculties(institutionId).then(setFaculties);
+  });
 
-  useEffect(() => {
-    let isActive = true;
-    Promise.resolve().then(() => {
-      if (!facultyId) {
-        setDepartments([]);
-        setDepartmentId("");
-        return;
-      }
-      listDepartments(facultyId).then((data) => {
-        if (isActive) setDepartments(data);
-      });
-    });
-    return () => {
-      isActive = false;
-    };
-  }, [facultyId]);
+  const handleFacultyChange = (id: string) => {
+    setFacultyId(id);
+    setDepartments([]);
+    setDepartmentId("");
+    if (id) listDepartments(id).then(setDepartments);
+  };
 
-  useEffect(() => {
-    let isActive = true;
-    Promise.resolve().then(() => {
-      if (!departmentId) {
-        setPrograms([]);
-        return;
-      }
-      listPrograms(departmentId).then((data) => {
-        if (isActive) setPrograms(data);
-      });
-    });
-    return () => {
-      isActive = false;
-    };
-  }, [departmentId]);
+  const handleDepartmentChange = (id: string) => {
+    setDepartmentId(id);
+    setPrograms([]);
+    if (id) listPrograms(id).then(setPrograms);
+  };
 
   return (
     <div className="mt-6 grid gap-4 sm:grid-cols-3">
       <select
         value={facultyId}
-        onChange={(e) => setFacultyId(e.target.value)}
+        onChange={(e) => handleFacultyChange(e.target.value)}
         className="rounded-md border border-ink/10 bg-transparent px-3 py-2 text-sm dark:border-ink-dark/10"
       >
         <option value="">Faculty…</option>
@@ -191,10 +141,9 @@ function ProgramSelector({
           </option>
         ))}
       </select>
-
       <select
         value={departmentId}
-        onChange={(e) => setDepartmentId(e.target.value)}
+        onChange={(e) => handleDepartmentChange(e.target.value)}
         disabled={!facultyId}
         className="rounded-md border border-ink/10 bg-transparent px-3 py-2 text-sm dark:border-ink-dark/10"
       >
@@ -205,7 +154,6 @@ function ProgramSelector({
           </option>
         ))}
       </select>
-
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -245,7 +193,6 @@ function CreateCourseForm({
     event.preventDefault();
     setError("");
     setIsSubmitting(true);
-
     try {
       await createCourse({
         name,
@@ -291,7 +238,6 @@ function CreateCourseForm({
           onChange={(e) => setCode(e.target.value)}
           required
         />
-
         <div className="sm:col-span-2">
           <label className="text-sm font-medium text-ink-secondary dark:text-ink-secondary-dark">
             Program
@@ -302,7 +248,6 @@ function CreateCourseForm({
             onChange={setProgramId}
           />
         </div>
-
         <Input
           label="Year of study"
           type="number"
@@ -325,13 +270,11 @@ function CreateCourseForm({
           value={creditHours}
           onChange={(e) => setCreditHours(e.target.value)}
         />
-
         {error && (
           <p className="text-xs text-danger dark:text-danger-dark sm:col-span-2">
             {error}
           </p>
         )}
-
         <div className="sm:col-span-2">
           <Button type="submit" isLoading={isSubmitting} disabled={!programId}>
             Create course
