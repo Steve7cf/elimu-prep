@@ -5,11 +5,12 @@ export type ProcessingStatus =
   | "processing"
   | "completed"
   | "failed";
-export type ExamType = "midterm" | "final" | "quiz" | "assignment";
+export type ExamType = "cat1" | "cat2" | "ue" | "assignment" | "missed_cat";
 
 export interface IPastPaper extends Document {
   course: mongoose.Types.ObjectId;
   year: number;
+  title?: string;
   semester: number;
   examType: ExamType;
   section?: string;
@@ -30,10 +31,11 @@ const pastPaperSchema = new Schema<IPastPaper>(
       min: 2000,
       max: new Date().getFullYear(),
     },
+    title: { type: String, trim: true },
     semester: { type: Number, required: true, min: 1, max: 2 },
     examType: {
       type: String,
-      enum: ["midterm", "final", "quiz", "assignment"],
+      enum: ["cat1", "cat2", "ue", "assignment", "missed_cat"],
       required: true,
     },
     section: { type: String, trim: true, uppercase: true },

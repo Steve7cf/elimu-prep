@@ -7,7 +7,6 @@ export interface ICourse extends Document {
   yearOfStudy: number;
   semester: number;
   creditHours: number;
-  instructors: mongoose.Types.ObjectId[];
   questionBank: mongoose.Types.ObjectId[];
   isActive: boolean;
 }
@@ -20,7 +19,6 @@ const courseSchema = new Schema<ICourse>(
     yearOfStudy: { type: Number, required: true, min: 1, max: 7 },
     semester: { type: Number, required: true, min: 1, max: 2 },
     creditHours: { type: Number, required: true, min: 1, max: 12, default: 3 },
-    instructors: [{ type: Schema.Types.ObjectId, ref: "User" }],
     questionBank: [{ type: Schema.Types.ObjectId, ref: "Question" }],
     isActive: { type: Boolean, default: true },
   },
