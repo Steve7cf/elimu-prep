@@ -26,8 +26,23 @@ export interface CreateCoursePayload {
   creditHours: number;
 }
 
-export type PaperExamType = "midterm" | "final" | "quiz" | "assignment";
+export type PaperExamType =
+  | "cat1"
+  | "cat2"
+  | "ue"
+  | "assignment"
+  | "missed_cat";
 export type PaperStatus = "pending" | "processing" | "completed" | "failed";
+
+export interface RawGeneratedQuestion {
+  _id: string;
+  topic: string;
+  text: string;
+  options: string[];
+  correctIndex: number;
+  explanation: string;
+  approved: boolean;
+}
 
 export interface PastPaper {
   id: string;
@@ -36,10 +51,12 @@ export interface PastPaper {
   semester: number;
   examType: PaperExamType;
   section?: string;
+  title?: string;
   uploadedBy: string;
   cloudinaryUrl: string;
   processingStatus: PaperStatus;
   processingError?: string;
+  generatedQuestions: RawGeneratedQuestion[];
   createdAt: string;
 }
 
@@ -62,10 +79,12 @@ export interface RawPastPaper {
   semester: number;
   examType: PaperExamType;
   section?: string;
+  title?: string;
   uploadedBy: string;
   cloudinaryUrl: string;
   processingStatus: PaperStatus;
   processingError?: string;
+  generatedQuestions?: RawGeneratedQuestion[];
   createdAt: string;
 }
 
@@ -91,10 +110,12 @@ export function mapPaper(raw: RawPastPaper): PastPaper {
     semester: raw.semester,
     examType: raw.examType,
     section: raw.section,
+    title: raw.title,
     uploadedBy: raw.uploadedBy,
     cloudinaryUrl: raw.cloudinaryUrl,
     processingStatus: raw.processingStatus,
     processingError: raw.processingError,
+    generatedQuestions: raw.generatedQuestions ?? [],
     createdAt: raw.createdAt,
   };
 }
