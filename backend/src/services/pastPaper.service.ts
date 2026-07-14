@@ -190,3 +190,36 @@ export const listPastPapers = async (
 
   return PastPaper.find(filter).sort({ year: -1, semester: -1, createdAt: -1 });
 };
+
+export const updatePastPaper = async (
+  id: string,
+  updates: { title?: string },
+) => {
+  const paper = await PastPaper.findByIdAndUpdate(
+    id,
+    { $set: updates },
+    { new: true, runValidators: true },
+  );
+  if (!paper) {
+    throw new AppError("Past paper not found", 404);
+  }
+  return paper;
+};
+
+export const deletePastPaper = async (id: string) => {
+  const paper = await PastPaper.findById(id);
+  if (!paper) {
+    throw new AppError("Past paper not found", 404);
+  }
+
+  await cloudinary.uploader.destroy(paper.cloudinaryPublicId, {
+    resource_type: "raw",
+  });
+
+  await Question.deleteMany({ _id: { $in: paper.generatedQuestions } });
+  await Course.findByIdAndUpdate(paper.course, {
+    $pull: { questionBank: { $in: paper.generatedQuestions } },
+  });
+
+  await paper.deleteOne();
+};

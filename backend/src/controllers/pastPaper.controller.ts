@@ -4,7 +4,13 @@ import { AppError } from "../utils/AppError.js";
 import * as pastPaperService from "../services/pastPaper.service.js";
 import type { ExamType } from "../models/PastPaper.model.js";
 
-const VALID_EXAM_TYPES: ExamType[] = ["midterm", "final", "quiz", "assignment"];
+const VALID_EXAM_TYPES: ExamType[] = [
+  "cat1",
+  "cat2",
+  "ue",
+  "assignment",
+  "missed_cat",
+];
 
 export const uploadPastPaper = catchAsync(
   async (req: Request<{ courseId: string }>, res: Response) => {
@@ -38,6 +44,22 @@ export const uploadPastPaper = catchAsync(
     });
 
     res.status(201).json({ paper });
+  },
+);
+
+export const updatePastPaper = catchAsync(
+  async (req: Request<{ id: string }>, res: Response) => {
+    const paper = await pastPaperService.updatePastPaper(req.params.id, {
+      title: req.body.title,
+    });
+    res.status(200).json({ paper });
+  },
+);
+
+export const deletePastPaper = catchAsync(
+  async (req: Request<{ id: string }>, res: Response) => {
+    await pastPaperService.deletePastPaper(req.params.id);
+    res.status(204).send();
   },
 );
 

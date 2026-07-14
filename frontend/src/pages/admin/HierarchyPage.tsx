@@ -15,7 +15,7 @@ import type {
   Program,
   ProgramLevel,
 } from "../../types/hierarchy";
-import { Navbar } from "../../components/layout/Navbar";
+import { AppShell } from "../../components/layout/AppShell";
 import { Card } from "../../components/ui/Card";
 import { Button } from "../../components/ui/Button";
 import { Input } from "../../components/ui/Input";
@@ -194,175 +194,169 @@ export function HierarchyPage() {
   };
 
   return (
-    <div className="min-h-screen bg-canvas dark:bg-canvas-dark">
-      <Navbar />
-      <div className="mx-auto max-w-4xl px-6 py-12">
-        <h1 className="font-display text-2xl font-semibold text-ink dark:text-ink-dark">
-          Manage academic structure
-        </h1>
-        <p className="mt-1 text-sm text-ink-secondary dark:text-ink-secondary-dark">
-          Build out faculties, departments, and programs for your institution.
+    <AppShell>
+      <h1 className="font-display text-2xl font-semibold text-ink dark:text-ink-dark">
+        Manage academic structure
+      </h1>
+      <p className="mt-1 text-sm text-ink-secondary dark:text-ink-secondary-dark">
+        Build out faculties, departments, and programs for your institution.
+      </p>
+
+      {error && (
+        <p className="mt-4 text-sm text-danger dark:text-danger-dark">
+          {error}
         </p>
+      )}
 
-        {error && (
-          <p className="mt-4 text-sm text-danger dark:text-danger-dark">
-            {error}
-          </p>
-        )}
+      <Card className="mt-8">
+        <h2 className="font-display text-base font-semibold text-ink dark:text-ink-dark">
+          Faculties
+        </h2>
+        <div className="mt-4 grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+          <Input
+            label="Name"
+            value={facultyName}
+            onChange={(e) => setFacultyName(e.target.value)}
+          />
+          <Input
+            label="Code"
+            value={facultyCode}
+            onChange={(e) => setFacultyCode(e.target.value)}
+          />
+          <Button
+            onClick={handleCreateFaculty}
+            isLoading={isCreatingFaculty}
+            disabled={!facultyName || !facultyCode}
+          >
+            Add faculty
+          </Button>
+        </div>
 
-        <Card className="mt-8">
+        <div className="mt-4">
+          <label className="text-sm font-medium text-ink-secondary dark:text-ink-secondary-dark">
+            Select faculty
+          </label>
+          <select
+            value={selectedFacultyId}
+            onChange={(e) => setSelectedFacultyId(e.target.value)}
+            className="mt-1.5 block w-full rounded-md border border-ink/10 bg-transparent px-3 py-2 text-sm dark:border-ink-dark/10"
+          >
+            <option value="">Choose a faculty…</option>
+            {faculties.map((f) => (
+              <option key={f.id} value={f.id}>
+                {f.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      </Card>
+
+      {selectedFacultyId && (
+        <Card className="mt-6">
           <h2 className="font-display text-base font-semibold text-ink dark:text-ink-dark">
-            Faculties
+            Departments
           </h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
             <Input
               label="Name"
-              value={facultyName}
-              onChange={(e) => setFacultyName(e.target.value)}
+              value={departmentName}
+              onChange={(e) => setDepartmentName(e.target.value)}
             />
             <Input
               label="Code"
-              value={facultyCode}
-              onChange={(e) => setFacultyCode(e.target.value)}
+              value={departmentCode}
+              onChange={(e) => setDepartmentCode(e.target.value)}
             />
             <Button
-              onClick={handleCreateFaculty}
-              isLoading={isCreatingFaculty}
-              disabled={!facultyName || !facultyCode}
+              onClick={handleCreateDepartment}
+              isLoading={isCreatingDepartment}
+              disabled={!departmentName || !departmentCode}
             >
-              Add faculty
+              Add department
             </Button>
           </div>
 
           <div className="mt-4">
             <label className="text-sm font-medium text-ink-secondary dark:text-ink-secondary-dark">
-              Select faculty
+              Select department
             </label>
             <select
-              value={selectedFacultyId}
-              onChange={(e) => setSelectedFacultyId(e.target.value)}
+              value={selectedDepartmentId}
+              onChange={(e) => setSelectedDepartmentId(e.target.value)}
               className="mt-1.5 block w-full rounded-md border border-ink/10 bg-transparent px-3 py-2 text-sm dark:border-ink-dark/10"
             >
-              <option value="">Choose a faculty…</option>
-              {faculties.map((f) => (
-                <option key={f.id} value={f.id}>
-                  {f.name}
+              <option value="">Choose a department…</option>
+              {departments.map((d) => (
+                <option key={d.id} value={d.id}>
+                  {d.name}
                 </option>
               ))}
             </select>
           </div>
         </Card>
+      )}
 
-        {selectedFacultyId && (
-          <Card className="mt-6">
-            <h2 className="font-display text-base font-semibold text-ink dark:text-ink-dark">
-              Departments
-            </h2>
-            <div className="mt-4 grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
-              <Input
-                label="Name"
-                value={departmentName}
-                onChange={(e) => setDepartmentName(e.target.value)}
-              />
-              <Input
-                label="Code"
-                value={departmentCode}
-                onChange={(e) => setDepartmentCode(e.target.value)}
-              />
-              <Button
-                onClick={handleCreateDepartment}
-                isLoading={isCreatingDepartment}
-                disabled={!departmentName || !departmentCode}
-              >
-                Add department
-              </Button>
-            </div>
-
-            <div className="mt-4">
+      {selectedDepartmentId && (
+        <Card className="mt-6">
+          <h2 className="font-display text-base font-semibold text-ink dark:text-ink-dark">
+            Programs
+          </h2>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <Input
+              label="Name"
+              value={programName}
+              onChange={(e) => setProgramName(e.target.value)}
+            />
+            <Input
+              label="Code"
+              value={programCode}
+              onChange={(e) => setProgramCode(e.target.value)}
+            />
+            <div>
               <label className="text-sm font-medium text-ink-secondary dark:text-ink-secondary-dark">
-                Select department
+                Level
               </label>
               <select
-                value={selectedDepartmentId}
-                onChange={(e) => setSelectedDepartmentId(e.target.value)}
+                value={programLevel}
+                onChange={(e) =>
+                  setProgramLevel(e.target.value as ProgramLevel)
+                }
                 className="mt-1.5 block w-full rounded-md border border-ink/10 bg-transparent px-3 py-2 text-sm dark:border-ink-dark/10"
               >
-                <option value="">Choose a department…</option>
-                {departments.map((d) => (
-                  <option key={d.id} value={d.id}>
-                    {d.name}
+                {levelOptions.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
                   </option>
                 ))}
               </select>
             </div>
-          </Card>
-        )}
+            <Input
+              label="Duration (years)"
+              type="number"
+              value={durationYears}
+              onChange={(e) => setDurationYears(e.target.value)}
+            />
+          </div>
+          <Button
+            className="mt-4"
+            onClick={handleCreateProgram}
+            isLoading={isCreatingProgram}
+            disabled={!programName || !programCode}
+          >
+            Add program
+          </Button>
 
-        {selectedDepartmentId && (
-          <Card className="mt-6">
-            <h2 className="font-display text-base font-semibold text-ink dark:text-ink-dark">
-              Programs
-            </h2>
-            <div className="mt-4 grid gap-4 sm:grid-cols-2">
-              <Input
-                label="Name"
-                value={programName}
-                onChange={(e) => setProgramName(e.target.value)}
-              />
-              <Input
-                label="Code"
-                value={programCode}
-                onChange={(e) => setProgramCode(e.target.value)}
-              />
-              <div>
-                <label className="text-sm font-medium text-ink-secondary dark:text-ink-secondary-dark">
-                  Level
-                </label>
-                <select
-                  value={programLevel}
-                  onChange={(e) =>
-                    setProgramLevel(e.target.value as ProgramLevel)
-                  }
-                  className="mt-1.5 block w-full rounded-md border border-ink/10 bg-transparent px-3 py-2 text-sm dark:border-ink-dark/10"
-                >
-                  {levelOptions.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <Input
-                label="Duration (years)"
-                type="number"
-                value={durationYears}
-                onChange={(e) => setDurationYears(e.target.value)}
-              />
-            </div>
-            <Button
-              className="mt-4"
-              onClick={handleCreateProgram}
-              isLoading={isCreatingProgram}
-              disabled={!programName || !programCode}
-            >
-              Add program
-            </Button>
-
-            {programs.length > 0 && (
-              <ul className="mt-4 space-y-2">
-                {programs.map((p) => (
-                  <li
-                    key={p.id}
-                    className="text-sm text-ink dark:text-ink-dark"
-                  >
-                    {p.name} ({p.level})
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Card>
-        )}
-      </div>
-    </div>
+          {programs.length > 0 && (
+            <ul className="mt-4 space-y-2">
+              {programs.map((p) => (
+                <li key={p.id} className="text-sm text-ink dark:text-ink-dark">
+                  {p.name} ({p.level})
+                </li>
+              ))}
+            </ul>
+          )}
+        </Card>
+      )}
+    </AppShell>
   );
 }

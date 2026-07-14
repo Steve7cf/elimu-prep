@@ -90,3 +90,8 @@ export async function createProgram(payload: {
   );
   return mapProgram(data.program);
 }
+
+export async function hasAnyFaculties(institutionId: string): Promise<boolean> {
+  const faculties = await listFaculties(institutionId);
+  return faculties.length > 0;
+}

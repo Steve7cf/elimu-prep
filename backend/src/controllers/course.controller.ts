@@ -48,3 +48,38 @@ export const deleteCourse = catchAsync(
     res.status(204).send();
   },
 );
+
+export const assignInstructor = catchAsync(
+  async (req: Request<{ id: string }>, res: Response) => {
+    const assignment = await courseService.assignInstructor(
+      req.params.id,
+      req.body,
+    );
+    res.status(201).json({ assignment });
+  },
+);
+
+export const listAssignments = catchAsync(
+  async (req: Request<{ id: string }>, res: Response) => {
+    const assignments = await courseService.listAssignments(req.params.id);
+    res.status(200).json({ assignments });
+  },
+);
+
+export const unassignInstructor = catchAsync(
+  async (req: Request<{ id: string; assignmentId: string }>, res: Response) => {
+    await courseService.unassignInstructor(req.params.assignmentId);
+    res.status(204).send();
+  },
+);
+
+export const listMyCourses = catchAsync(async (req: Request, res: Response) => {
+  const yearOfStudy = req.query.year ? Number(req.query.year) : undefined;
+  const semester = req.query.semester ? Number(req.query.semester) : undefined;
+
+  const courses = await courseService.listCoursesForInstructor(req.user!.id, {
+    yearOfStudy,
+    semester,
+  });
+  res.status(200).json({ courses });
+});
