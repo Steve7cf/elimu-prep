@@ -10,11 +10,11 @@ POST {{baseUrl}}/auth/register
 Content-Type: application/json
 
 {
-  "name": "Admin User",
-  "email": "admin@kiut.ac.tz",
+  "name": "steve bazaar",
+  "email": "steve@gmail.com",
   "password": "SecurePass123",
   "institution": "6a5489fffcd8ec4baac4aab5",
-  "role": "instructor"
+  "role": "admin"
 }
 
 ### Login as admin/instructor

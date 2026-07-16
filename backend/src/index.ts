@@ -99,6 +99,10 @@ const start = async () => {
     const { default: instructorRoutes } =
       await import("./routes/instructor.routes.js");
 
+    const { default: userRoutes } = await import("./routes/user.routes.js");
+    const { default: studentRoutes } =
+      await import("./routes/student.routes.js");
+
     app.use(globalLimiter);
     app.use("/api/auth", authRoutes);
     app.use("/api/institutions", institutionRoutes);
@@ -107,6 +111,8 @@ const start = async () => {
     app.use("/api/programs", programRoutes);
     app.use("/api/courses", courseRoutes);
     app.use("/api/instructors", instructorRoutes);
+    app.use("/api/users", userRoutes);
+    app.use("/api/students", studentRoutes);
 
     app.use(notFoundHandler);
     app.use(globalErrorHandler);
