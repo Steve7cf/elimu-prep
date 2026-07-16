@@ -152,6 +152,7 @@ export function RegisterPage() {
         password,
         institution: institutionId,
         role,
+        ...(role === "instructor" ? { department: departmentId } : {}),
         ...(role === "student"
           ? {
               program: programId,
@@ -168,7 +169,8 @@ export function RegisterPage() {
     }
   };
 
-  const canFinishAsInstructor = role === "instructor" && institutionId;
+  const canFinishAsInstructor =
+    role === "instructor" && institutionId && facultyId && departmentId;
   const canFinishAsStudent =
     role === "student" &&
     institutionId &&
@@ -279,24 +281,13 @@ export function RegisterPage() {
               >
                 Back
               </Button>
-              {role === "instructor" ? (
-                <Button
-                  className="flex-1"
-                  disabled={!canFinishAsInstructor}
-                  isLoading={isSubmitting}
-                  onClick={handleFinalSubmit}
-                >
-                  Create account
-                </Button>
-              ) : (
-                <Button
-                  className="flex-1"
-                  disabled={!institutionId}
-                  onClick={() => setStep("faculty")}
-                >
-                  Continue
-                </Button>
-              )}
+              <Button
+                className="flex-1"
+                disabled={!institutionId}
+                onClick={() => setStep("faculty")}
+              >
+                Continue
+              </Button>
             </div>
           </div>
         )}
@@ -366,13 +357,24 @@ export function RegisterPage() {
               >
                 Back
               </Button>
-              <Button
-                className="flex-1"
-                disabled={!departmentId}
-                onClick={() => setStep("program")}
-              >
-                Continue
-              </Button>
+              {role === "instructor" ? (
+                <Button
+                  className="flex-1"
+                  disabled={!canFinishAsInstructor}
+                  isLoading={isSubmitting}
+                  onClick={handleFinalSubmit}
+                >
+                  Create account
+                </Button>
+              ) : (
+                <Button
+                  className="flex-1"
+                  disabled={!departmentId}
+                  onClick={() => setStep("program")}
+                >
+                  Continue
+                </Button>
+              )}
             </div>
           </div>
         )}
