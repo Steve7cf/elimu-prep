@@ -21,6 +21,11 @@ const DashboardPage = lazy(() =>
     default: m.DashboardPage,
   })),
 );
+const UploadPaperPage = lazy(() =>
+  import("./pages/courses/UploadPaperPage").then((m) => ({
+    default: m.UploadPaperPage,
+  })),
+);
 
 const CoursesPage = lazy(() =>
   import("./pages/courses/CoursesPage").then((m) => ({
@@ -45,16 +50,20 @@ const PastPapersPage = lazy(() =>
   import("./pages/PastPapersPage").then((m) => ({ default: m.PastPapersPage })),
 );
 
-const HierarchyPage = lazy(() =>
-  import("./pages/admin/HierarchyPage").then((m) => ({
-    default: m.HierarchyPage,
-  })),
-);
-
 const PaperDetailPage = lazy(() =>
   import("./pages/courses/PaperDetailPage").then((m) => ({
     default: m.PaperDetailPage,
   })),
+);
+
+const AdminHierarchyPage = lazy(() =>
+  import("./pages/admin/AdminHierarchyPage").then((m) => ({
+    default: m.AdminHierarchyPage,
+  })),
+);
+
+const SettingsPage = lazy(() =>
+  import("./pages/SettingsPage").then((m) => ({ default: m.SettingsPage })),
 );
 
 function PageFallback() {
@@ -79,11 +88,16 @@ export default function App() {
               <Route element={<ProtectedRoute />}>
                 <Route path="/dashboard" element={<DashboardPage />} />
                 <Route path="/courses" element={<CoursesPage />} />
+                <Route
+                  path="/courses/:courseId/upload-paper"
+                  element={<UploadPaperPage />}
+                />
                 <Route path="/past-papers" element={<PastPapersPage />} />
                 <Route
                   path="/courses/:courseId/papers/:paperId"
                   element={<PaperDetailPage />}
                 />
+
                 <Route
                   path="/quizzes"
                   element={<ComingSoonPage title="Quizzes" />}
@@ -96,14 +110,7 @@ export default function App() {
                   path="/leaderboard"
                   element={<ComingSoonPage title="Leaderboard" />}
                 />
-                <Route
-                  path="/profile"
-                  element={<ComingSoonPage title="Profile" />}
-                />
-                <Route
-                  path="/settings"
-                  element={<ComingSoonPage title="Settings" />}
-                />
+                <Route path="/settings" element={<SettingsPage />} />
                 <Route
                   path="/students"
                   element={<ComingSoonPage title="Students" />}
@@ -111,10 +118,6 @@ export default function App() {
                 <Route
                   path="/admin/users"
                   element={<ComingSoonPage title="Users" />}
-                />
-                <Route
-                  path="/admin/institutions"
-                  element={<ComingSoonPage title="Institutions" />}
                 />
                 <Route
                   path="/admin/subscriptions"
@@ -138,7 +141,13 @@ export default function App() {
                     path="/courses/:courseId/question-bank"
                     element={<QuestionBankPage />}
                   />
-                  <Route path="/hierarchy" element={<HierarchyPage />} />
+                </Route>
+
+                <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
+                  <Route
+                    path="/admin/institutions"
+                    element={<AdminHierarchyPage />}
+                  />
                 </Route>
               </Route>
             </Routes>

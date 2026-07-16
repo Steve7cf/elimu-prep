@@ -6,7 +6,6 @@ import {
   ClipboardList,
   BarChart3,
   Trophy,
-  User,
   Settings,
   Users,
   Building2,
@@ -20,22 +19,18 @@ interface NavItem {
   icon: typeof LayoutDashboard;
   path: string;
 }
-
 const studentNav: NavItem[] = [
   { label: "Dashboard", icon: LayoutDashboard, path: "/dashboard" },
-  { label: "Courses", icon: BookOpen, path: "/courses" },
   { label: "Past papers", icon: FileText, path: "/past-papers" },
   { label: "Quizzes", icon: ClipboardList, path: "/quizzes" },
   { label: "Analytics", icon: BarChart3, path: "/analytics" },
   { label: "Leaderboard", icon: Trophy, path: "/leaderboard" },
-  { label: "Profile", icon: User, path: "/profile" },
   { label: "Settings", icon: Settings, path: "/settings" },
 ];
 
 const instructorNav: NavItem[] = [
   { label: "Dashboard", icon: LayoutDashboard, path: "/dashboard" },
   { label: "Courses", icon: BookOpen, path: "/courses" },
-  { label: "Academic structure", icon: ClipboardList, path: "/hierarchy" },
   { label: "Past papers", icon: FileText, path: "/past-papers" },
   { label: "Students", icon: Users, path: "/students" },
   { label: "Analytics", icon: BarChart3, path: "/analytics" },

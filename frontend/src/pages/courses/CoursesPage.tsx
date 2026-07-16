@@ -1,17 +1,13 @@
 import type React from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Plus, BookOpen, X } from "lucide-react";
 import { AxiosError } from "axios";
 import { useAuth } from "../../hooks/useAuth";
 import { useMyCourses } from "../../hooks/useCourses";
 import { createCourse } from "../../api/courses";
-import {
-  listFaculties,
-  listDepartments,
-  listPrograms,
-} from "../../api/hierarchy";
-import type { Faculty, Department, Program } from "../../types/hierarchy";
+import { listPrograms } from "../../api/hierarchy";
+import type { Program } from "../../types/hierarchy";
 import { AppShell } from "../../components/layout/AppShell";
 import { Card } from "../../components/ui/Card";
 import { Button } from "../../components/ui/Button";
@@ -46,7 +42,6 @@ export function CoursesPage() {
 
       {isCreateOpen && (
         <CreateCourseForm
-          institutionId={user?.institution}
           onClose={() => setIsCreateOpen(false)}
           onCreated={() => {
             setIsCreateOpen(false);
@@ -94,92 +89,15 @@ export function CoursesPage() {
   );
 }
 
-function ProgramSelector({
-  institutionId,
-  value,
-  onChange,
-}: {
-  institutionId: string | undefined;
-  value: string;
-  onChange: (programId: string) => void;
-}) {
-  const [faculties, setFaculties] = useState<Faculty[]>([]);
-  const [facultyId, setFacultyId] = useState("");
-  const [departments, setDepartments] = useState<Department[]>([]);
-  const [departmentId, setDepartmentId] = useState("");
-  const [programs, setPrograms] = useState<Program[]>([]);
-
-  useState(() => {
-    if (!institutionId) return;
-    listFaculties(institutionId).then(setFaculties);
-  });
-
-  const handleFacultyChange = (id: string) => {
-    setFacultyId(id);
-    setDepartments([]);
-    setDepartmentId("");
-    if (id) listDepartments(id).then(setDepartments);
-  };
-
-  const handleDepartmentChange = (id: string) => {
-    setDepartmentId(id);
-    setPrograms([]);
-    if (id) listPrograms(id).then(setPrograms);
-  };
-
-  return (
-    <div className="mt-6 grid gap-4 sm:grid-cols-3">
-      <select
-        value={facultyId}
-        onChange={(e) => handleFacultyChange(e.target.value)}
-        className="rounded-md border border-ink/10 bg-transparent px-3 py-2 text-sm dark:border-ink-dark/10"
-      >
-        <option value="">Faculty…</option>
-        {faculties.map((f) => (
-          <option key={f.id} value={f.id}>
-            {f.name}
-          </option>
-        ))}
-      </select>
-      <select
-        value={departmentId}
-        onChange={(e) => handleDepartmentChange(e.target.value)}
-        disabled={!facultyId}
-        className="rounded-md border border-ink/10 bg-transparent px-3 py-2 text-sm dark:border-ink-dark/10"
-      >
-        <option value="">Department…</option>
-        {departments.map((d) => (
-          <option key={d.id} value={d.id}>
-            {d.name}
-          </option>
-        ))}
-      </select>
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        disabled={!departmentId}
-        className="rounded-md border border-ink/10 bg-transparent px-3 py-2 text-sm dark:border-ink-dark/10"
-      >
-        <option value="">Program…</option>
-        {programs.map((p) => (
-          <option key={p.id} value={p.id}>
-            {p.name}
-          </option>
-        ))}
-      </select>
-    </div>
-  );
-}
-
 function CreateCourseForm({
-  institutionId,
   onClose,
   onCreated,
 }: {
-  institutionId: string | undefined;
   onClose: () => void;
   onCreated: () => void;
 }) {
+  const { user } = useAuth();
+  const [programs, setPrograms] = useState<Program[]>([]);
   const [name, setName] = useState("");
   const [code, setCode] = useState("");
   const [programId, setProgramId] = useState("");
@@ -188,6 +106,19 @@ function CreateCourseForm({
   const [creditHours, setCreditHours] = useState("3");
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    let isActive = true;
+    Promise.resolve().then(() => {
+      if (!user?.department) return;
+      listPrograms(user.department).then((data) => {
+        if (isActive) setPrograms(data);
+      });
+    });
+    return () => {
+      isActive = false;
+    };
+  }, [user?.department]);
 
   const handleSubmit = async (event: React.SyntheticEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -209,6 +140,16 @@ function CreateCourseForm({
       setIsSubmitting(false);
     }
   };
+
+  if (!user?.department) {
+    return (
+      <Card className="mt-6">
+        <p className="text-sm text-ink-secondary dark:text-ink-secondary-dark">
+          Set your department in Settings before creating a course.
+        </p>
+      </Card>
+    );
+  }
 
   return (
     <Card className="mt-6">
@@ -242,11 +183,18 @@ function CreateCourseForm({
           <label className="text-sm font-medium text-ink-secondary dark:text-ink-secondary-dark">
             Program
           </label>
-          <ProgramSelector
-            institutionId={institutionId}
+          <select
             value={programId}
-            onChange={setProgramId}
-          />
+            onChange={(e) => setProgramId(e.target.value)}
+            className="mt-1.5 block w-full rounded-md border border-ink/10 bg-transparent px-3 py-2 text-sm dark:border-ink-dark/10"
+          >
+            <option value="">Choose a program…</option>
+            {programs.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name} ({p.level})
+              </option>
+            ))}
+          </select>
         </div>
         <Input
           label="Year of study"

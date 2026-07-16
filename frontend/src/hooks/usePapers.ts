@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { generateQuestions, listPapers, uploadPaper } from "../api/courses";
-import type { PastPaper } from "../types/course";
+import type { PastPaper, PaperExamType } from "../types/course";
 
 export function usePapers(courseId: string | undefined) {
   const [papers, setPapers] = useState<PastPaper[]>([]);
@@ -33,9 +33,15 @@ export function usePapers(courseId: string | undefined) {
     };
   }, [refetch]);
 
-  async function upload(year: number, file: File) {
+  async function upload(payload: {
+    year: number;
+    semester: number;
+    examType: PaperExamType;
+    section?: string;
+    file: File;
+  }) {
     if (!courseId) throw new Error("Missing courseId");
-    const paper = await uploadPaper(courseId, year, file);
+    const paper = await uploadPaper(courseId, payload);
     setPapers((prev) => [paper, ...prev]);
     return paper;
   }

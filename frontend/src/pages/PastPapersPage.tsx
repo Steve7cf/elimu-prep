@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import { useCourses, useMyCourses } from "../hooks/useCourses";
+import { useStudentEnrollment } from "../hooks/useStudentEnrollment";
 import { listAllMyPapers } from "../api/courses";
 import type { PastPaper } from "../types/course";
 import type { Course } from "../types/course";
@@ -12,8 +13,10 @@ export function PastPapersPage() {
   const { user } = useAuth();
   const isInstructor = user?.role === "instructor" || user?.role === "admin";
 
+  const { programId, isLoading: enrollmentLoading } = useStudentEnrollment();
+
   const studentCourses = useCourses(
-    isInstructor ? undefined : user?.program,
+    isInstructor ? undefined : programId,
     user?.currentYear,
     user?.currentSemester,
   );
@@ -24,7 +27,7 @@ export function PastPapersPage() {
     : studentCourses.courses;
   const coursesLoading = isInstructor
     ? instructorCourses.isLoading
-    : studentCourses.isLoading;
+    : studentCourses.isLoading || enrollmentLoading;
 
   const [papers, setPapers] = useState<PastPaper[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -32,6 +35,7 @@ export function PastPapersPage() {
   useEffect(() => {
     let isActive = true;
     Promise.resolve().then(() => {
+      if (coursesLoading) return;
       if (courses.length === 0) {
         setPapers([]);
         setIsLoading(false);
@@ -48,7 +52,7 @@ export function PastPapersPage() {
     return () => {
       isActive = false;
     };
-  }, [courses]);
+  }, [courses, coursesLoading]);
 
   const courseById = new Map<string, Course>(courses.map((c) => [c.id, c]));
 

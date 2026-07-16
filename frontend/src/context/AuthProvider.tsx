@@ -67,9 +67,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     clearSession();
   }, []);
 
+  const updateUser = useCallback((nextUser: User) => {
+    persistUser(nextUser);
+  }, []);
+
   const value = useMemo(
-    () => ({ user, isLoading, login, register, logout, logoutAll }),
-    [user, isLoading, login, register, logout, logoutAll],
+    () => ({ user, isLoading, login, register, logout, logoutAll, updateUser }),
+    [user, isLoading, login, register, logout, logoutAll, updateUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -1,205 +1,160 @@
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { AxiosError } from "axios";
 import { useAuth } from "../../hooks/useAuth";
-import {
-  listFaculties,
-  listDepartments,
-  listPrograms,
-  createFaculty,
-  createDepartment,
-  createProgram,
-} from "../../api/hierarchy";
-import type {
-  Faculty,
-  Department,
-  Program,
-  ProgramLevel,
-} from "../../types/hierarchy";
+import { listFaculties, listDepartments } from "../../api/hierarchy";
+import { setMyDepartment } from "../../api/users";
+import type { Faculty, Department } from "../../types/hierarchy";
 import { AppShell } from "../../components/layout/AppShell";
 import { Card } from "../../components/ui/Card";
 import { Button } from "../../components/ui/Button";
-import { Input } from "../../components/ui/Input";
-import { runDeferred } from "../../lib/runDeferred";
 
-const levelOptions: { value: ProgramLevel; label: string }[] = [
-  { value: "certificate", label: "Certificate" },
-  { value: "diploma", label: "Diploma" },
-  { value: "bachelor", label: "Bachelor" },
-  { value: "master", label: "Master" },
-  { value: "phd", label: "PhD" },
-];
+function extractMessage(err: unknown, fallback: string): string {
+  return err instanceof AxiosError
+    ? (err.response?.data?.error ?? fallback)
+    : fallback;
+}
 
 export function HierarchyPage() {
-  const { user } = useAuth();
+  const { user, updateUser } = useAuth();
   const institutionId = user?.institution;
+  const alreadySet = Boolean(user?.department);
 
   const [faculties, setFaculties] = useState<Faculty[]>([]);
-  const [selectedFacultyId, setSelectedFacultyId] = useState("");
+  const [facultyId, setFacultyId] = useState("");
   const [departments, setDepartments] = useState<Department[]>([]);
-  const [selectedDepartmentId, setSelectedDepartmentId] = useState("");
-  const [programs, setPrograms] = useState<Program[]>([]);
-
+  const [departmentId, setDepartmentId] = useState("");
   const [error, setError] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
 
-  const [facultyName, setFacultyName] = useState("");
-  const [facultyCode, setFacultyCode] = useState("");
-  const [isCreatingFaculty, setIsCreatingFaculty] = useState(false);
-
-  const [departmentName, setDepartmentName] = useState("");
-  const [departmentCode, setDepartmentCode] = useState("");
-  const [isCreatingDepartment, setIsCreatingDepartment] = useState(false);
-
-  const [programName, setProgramName] = useState("");
-  const [programCode, setProgramCode] = useState("");
-  const [programLevel, setProgramLevel] = useState<ProgramLevel>("bachelor");
-  const [durationYears, setDurationYears] = useState("3");
-  const [isCreatingProgram, setIsCreatingProgram] = useState(false);
-
-  const refetchFaculties = useCallback(async () => {
-    if (!institutionId) return;
-    try {
-      const data = await listFaculties(institutionId);
-      setFaculties(data);
-    } catch (err) {
-      const message =
-        err instanceof AxiosError
-          ? (err.response?.data?.error ?? "Couldn't load faculties.")
-          : "Something went wrong.";
-      setError(message);
-    }
-  }, [institutionId]);
+  const [myDepartment, setMyDepartmentDetail] = useState<Department | null>(
+    null,
+  );
+  const [myFaculty, setMyFacultyDetail] = useState<Faculty | null>(null);
+  const [isLoadingDetail, setIsLoadingDetail] = useState(alreadySet);
 
   useEffect(() => {
     let isActive = true;
     Promise.resolve().then(() => {
-      if (isActive) refetchFaculties();
+      if (!institutionId || alreadySet) return;
+      listFaculties(institutionId).then((data) => {
+        if (isActive) setFaculties(data);
+      });
     });
     return () => {
       isActive = false;
     };
-  }, [refetchFaculties]);
-
-  useEffect(
-    () =>
-      runDeferred(() => {
-        if (!selectedFacultyId) {
-          setDepartments([]);
-          setSelectedDepartmentId("");
-          return;
-        }
-        let cancelled = false;
-        listDepartments(selectedFacultyId).then((data) => {
-          if (!cancelled) setDepartments(data);
-        });
-        return () => {
-          cancelled = true;
-        };
-      }),
-    [selectedFacultyId],
-  );
+  }, [institutionId, alreadySet]);
 
   useEffect(() => {
     let isActive = true;
-
     Promise.resolve().then(() => {
-      if (!isActive) return;
-
-      if (!selectedDepartmentId) {
-        setPrograms([]);
+      if (!facultyId) {
+        setDepartments([]);
+        setDepartmentId("");
         return;
       }
-
-      listPrograms(selectedDepartmentId).then((data) => {
-        if (isActive) setPrograms(data);
+      listDepartments(facultyId).then((data) => {
+        if (isActive) setDepartments(data);
       });
     });
-
     return () => {
       isActive = false;
     };
-  }, [selectedDepartmentId]);
+  }, [facultyId]);
 
-  const handleCreateFaculty = async () => {
-    if (!institutionId || !facultyName || !facultyCode) return;
-    setIsCreatingFaculty(true);
+  // Once set, resolve the department's own faculty so we can show the full chain.
+  useEffect(() => {
+    let isActive = true;
+    Promise.resolve().then(async () => {
+      if (!alreadySet || !institutionId || !user?.department) return;
+      setIsLoadingDetail(true);
+      const allFaculties = await listFaculties(institutionId);
+      if (!isActive) return;
+      for (const faculty of allFaculties) {
+        const depts = await listDepartments(faculty.id);
+        const match = depts.find((d) => d.id === user.department);
+        if (match) {
+          if (isActive) {
+            setMyDepartmentDetail(match);
+            setMyFacultyDetail(faculty);
+          }
+          break;
+        }
+      }
+      if (isActive) setIsLoadingDetail(false);
+    });
+    return () => {
+      isActive = false;
+    };
+  }, [alreadySet, institutionId, user?.department]);
+
+  const handleConfirm = async () => {
+    if (!departmentId) return;
+    setIsSaving(true);
     setError("");
     try {
-      const faculty = await createFaculty({
-        name: facultyName,
-        code: facultyCode,
-        institution: institutionId,
-      });
-      setFaculties((prev) => [...prev, faculty]);
-      setFacultyName("");
-      setFacultyCode("");
+      const updated = await setMyDepartment(departmentId);
+      updateUser(updated);
     } catch (err) {
-      const message =
-        err instanceof AxiosError
-          ? (err.response?.data?.error ?? "Couldn't create faculty.")
-          : "Something went wrong.";
-      setError(message);
+      setError(extractMessage(err, "Couldn't set your department."));
     } finally {
-      setIsCreatingFaculty(false);
+      setIsSaving(false);
     }
   };
 
-  const handleCreateDepartment = async () => {
-    if (!selectedFacultyId || !departmentName || !departmentCode) return;
-    setIsCreatingDepartment(true);
-    setError("");
-    try {
-      const department = await createDepartment({
-        name: departmentName,
-        code: departmentCode,
-        faculty: selectedFacultyId,
-      });
-      setDepartments((prev) => [...prev, department]);
-      setDepartmentName("");
-      setDepartmentCode("");
-    } catch (err) {
-      const message =
-        err instanceof AxiosError
-          ? (err.response?.data?.error ?? "Couldn't create department.")
-          : "Something went wrong.";
-      setError(message);
-    } finally {
-      setIsCreatingDepartment(false);
-    }
-  };
+  if (alreadySet) {
+    return (
+      <AppShell>
+        <h1 className="font-display text-2xl font-semibold text-ink dark:text-ink-dark">
+          Academic structure
+        </h1>
 
-  const handleCreateProgram = async () => {
-    if (!selectedDepartmentId || !programName || !programCode) return;
-    setIsCreatingProgram(true);
-    setError("");
-    try {
-      const program = await createProgram({
-        name: programName,
-        code: programCode,
-        level: programLevel,
-        department: selectedDepartmentId,
-        durationYears: Number(durationYears),
-      });
-      setPrograms((prev) => [...prev, program]);
-      setProgramName("");
-      setProgramCode("");
-    } catch (err) {
-      const message =
-        err instanceof AxiosError
-          ? (err.response?.data?.error ?? "Couldn't create program.")
-          : "Something went wrong.";
-      setError(message);
-    } finally {
-      setIsCreatingProgram(false);
-    }
-  };
+        {isLoadingDetail && (
+          <p className="mt-4 text-sm text-ink-secondary dark:text-ink-secondary-dark">
+            Loading…
+          </p>
+        )}
+
+        {!isLoadingDetail && myDepartment && (
+          <Card className="mt-8">
+            <p className="text-xs font-mono text-ink-muted dark:text-ink-muted-dark">
+              Faculty
+            </p>
+            <p className="mt-1 text-sm font-medium text-ink dark:text-ink-dark">
+              {myFaculty?.name ?? "—"}
+            </p>
+            <p className="mt-4 text-xs font-mono text-ink-muted dark:text-ink-muted-dark">
+              Department
+            </p>
+            <p className="mt-1 text-sm font-medium text-ink dark:text-ink-dark">
+              {myDepartment.name}
+            </p>
+            <p className="mt-6 text-xs text-ink-muted dark:text-ink-muted-dark">
+              This can't be changed here. Contact an admin to update it.
+            </p>
+          </Card>
+        )}
+
+        {!isLoadingDetail && !myDepartment && (
+          <Card className="mt-8">
+            <p className="text-sm text-ink-secondary dark:text-ink-secondary-dark">
+              Department is set but couldn't be found — it may have been
+              removed. Contact an admin.
+            </p>
+          </Card>
+        )}
+      </AppShell>
+    );
+  }
 
   return (
     <AppShell>
       <h1 className="font-display text-2xl font-semibold text-ink dark:text-ink-dark">
-        Manage academic structure
+        Choose your department
       </h1>
       <p className="mt-1 text-sm text-ink-secondary dark:text-ink-secondary-dark">
-        Build out faculties, departments, and programs for your institution.
+        This is a one-time setup — you won't be able to change it yourself
+        afterward.
       </p>
 
       {error && (
@@ -209,80 +164,32 @@ export function HierarchyPage() {
       )}
 
       <Card className="mt-8">
-        <h2 className="font-display text-base font-semibold text-ink dark:text-ink-dark">
-          Faculties
-        </h2>
-        <div className="mt-4 grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
-          <Input
-            label="Name"
-            value={facultyName}
-            onChange={(e) => setFacultyName(e.target.value)}
-          />
-          <Input
-            label="Code"
-            value={facultyCode}
-            onChange={(e) => setFacultyCode(e.target.value)}
-          />
-          <Button
-            onClick={handleCreateFaculty}
-            isLoading={isCreatingFaculty}
-            disabled={!facultyName || !facultyCode}
-          >
-            Add faculty
-          </Button>
-        </div>
-
-        <div className="mt-4">
-          <label className="text-sm font-medium text-ink-secondary dark:text-ink-secondary-dark">
-            Select faculty
-          </label>
-          <select
-            value={selectedFacultyId}
-            onChange={(e) => setSelectedFacultyId(e.target.value)}
-            className="mt-1.5 block w-full rounded-md border border-ink/10 bg-transparent px-3 py-2 text-sm dark:border-ink-dark/10"
-          >
-            <option value="">Choose a faculty…</option>
-            {faculties.map((f) => (
-              <option key={f.id} value={f.id}>
-                {f.name}
-              </option>
-            ))}
-          </select>
-        </div>
-      </Card>
-
-      {selectedFacultyId && (
-        <Card className="mt-6">
-          <h2 className="font-display text-base font-semibold text-ink dark:text-ink-dark">
-            Departments
-          </h2>
-          <div className="mt-4 grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
-            <Input
-              label="Name"
-              value={departmentName}
-              onChange={(e) => setDepartmentName(e.target.value)}
-            />
-            <Input
-              label="Code"
-              value={departmentCode}
-              onChange={(e) => setDepartmentCode(e.target.value)}
-            />
-            <Button
-              onClick={handleCreateDepartment}
-              isLoading={isCreatingDepartment}
-              disabled={!departmentName || !departmentCode}
-            >
-              Add department
-            </Button>
-          </div>
-
-          <div className="mt-4">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
             <label className="text-sm font-medium text-ink-secondary dark:text-ink-secondary-dark">
-              Select department
+              Faculty
             </label>
             <select
-              value={selectedDepartmentId}
-              onChange={(e) => setSelectedDepartmentId(e.target.value)}
+              value={facultyId}
+              onChange={(e) => setFacultyId(e.target.value)}
+              className="mt-1.5 block w-full rounded-md border border-ink/10 bg-transparent px-3 py-2 text-sm dark:border-ink-dark/10"
+            >
+              <option value="">Choose a faculty…</option>
+              {faculties.map((f) => (
+                <option key={f.id} value={f.id}>
+                  {f.name}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="text-sm font-medium text-ink-secondary dark:text-ink-secondary-dark">
+              Department
+            </label>
+            <select
+              value={departmentId}
+              onChange={(e) => setDepartmentId(e.target.value)}
+              disabled={!facultyId}
               className="mt-1.5 block w-full rounded-md border border-ink/10 bg-transparent px-3 py-2 text-sm dark:border-ink-dark/10"
             >
               <option value="">Choose a department…</option>
@@ -293,70 +200,16 @@ export function HierarchyPage() {
               ))}
             </select>
           </div>
-        </Card>
-      )}
-
-      {selectedDepartmentId && (
-        <Card className="mt-6">
-          <h2 className="font-display text-base font-semibold text-ink dark:text-ink-dark">
-            Programs
-          </h2>
-          <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            <Input
-              label="Name"
-              value={programName}
-              onChange={(e) => setProgramName(e.target.value)}
-            />
-            <Input
-              label="Code"
-              value={programCode}
-              onChange={(e) => setProgramCode(e.target.value)}
-            />
-            <div>
-              <label className="text-sm font-medium text-ink-secondary dark:text-ink-secondary-dark">
-                Level
-              </label>
-              <select
-                value={programLevel}
-                onChange={(e) =>
-                  setProgramLevel(e.target.value as ProgramLevel)
-                }
-                className="mt-1.5 block w-full rounded-md border border-ink/10 bg-transparent px-3 py-2 text-sm dark:border-ink-dark/10"
-              >
-                {levelOptions.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <Input
-              label="Duration (years)"
-              type="number"
-              value={durationYears}
-              onChange={(e) => setDurationYears(e.target.value)}
-            />
-          </div>
-          <Button
-            className="mt-4"
-            onClick={handleCreateProgram}
-            isLoading={isCreatingProgram}
-            disabled={!programName || !programCode}
-          >
-            Add program
-          </Button>
-
-          {programs.length > 0 && (
-            <ul className="mt-4 space-y-2">
-              {programs.map((p) => (
-                <li key={p.id} className="text-sm text-ink dark:text-ink-dark">
-                  {p.name} ({p.level})
-                </li>
-              ))}
-            </ul>
-          )}
-        </Card>
-      )}
+        </div>
+        <Button
+          className="mt-4"
+          onClick={handleConfirm}
+          isLoading={isSaving}
+          disabled={!departmentId}
+        >
+          Confirm department
+        </Button>
+      </Card>
     </AppShell>
   );
 }

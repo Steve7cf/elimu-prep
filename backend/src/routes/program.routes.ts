@@ -15,7 +15,7 @@ router.get("/:id", programController.getProgram);
 router.use(protect);
 router.post(
   "/",
-  restrictTo("instructor", "admin"),
+  restrictTo("admin"),
   validate(createProgramSchema),
   programController.createProgram,
 );

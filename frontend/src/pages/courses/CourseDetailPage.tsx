@@ -2,9 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { AxiosError } from "axios";
 import { getCourse, listPapers } from "../../api/courses";
-import { listQuestions } from "../../api/questions";
 import type { Course, PastPaper } from "../../types/course";
-import type { Question } from "../../types/question";
 import { AppShell } from "../../components/layout/AppShell";
 import { PastPapersPanel } from "./PastPapersPanel";
 
@@ -13,7 +11,6 @@ export function CourseDetailPage() {
 
   const [course, setCourse] = useState<Course | null>(null);
   const [papers, setPapers] = useState<PastPaper[]>([]);
-  const [questions, setQuestions] = useState<Question[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -21,16 +18,13 @@ export function CourseDetailPage() {
     if (!courseId) return;
     setIsLoading(true);
     setError("");
-
     try {
-      const [courseData, papersData, questionsData] = await Promise.all([
+      const [courseData, papersData] = await Promise.all([
         getCourse(courseId),
         listPapers(courseId),
-        listQuestions(courseId),
       ]);
       setCourse(courseData);
       setPapers(papersData);
-      setQuestions(questionsData);
     } catch (err) {
       const message =
         err instanceof AxiosError
@@ -56,7 +50,7 @@ export function CourseDetailPage() {
     <AppShell>
       {isLoading && (
         <p className="text-sm text-ink-secondary dark:text-ink-secondary-dark">
-          Loading course…
+          Loading…
         </p>
       )}
       {error && (
@@ -76,24 +70,7 @@ export function CourseDetailPage() {
             <h2 className="font-display text-base font-semibold text-ink dark:text-ink-dark">
               Past papers
             </h2>
-            <PastPapersPanel papers={papers} />
-          </div>
-
-          <div className="mt-8">
-            <h2 className="font-display text-base font-semibold text-ink dark:text-ink-dark">
-              Practice questions
-            </h2>
-            {questions.length === 0 ? (
-              <p className="mt-3 text-sm text-ink-secondary dark:text-ink-secondary-dark">
-                No approved questions yet — check back once your instructor
-                reviews them.
-              </p>
-            ) : (
-              <p className="mt-3 text-sm text-ink-secondary dark:text-ink-secondary-dark">
-                {questions.length} question{questions.length !== 1 ? "s" : ""}{" "}
-                ready. Quiz mode is coming soon.
-              </p>
-            )}
+            <PastPapersPanel courseId={courseId!} papers={papers} />
           </div>
         </>
       )}

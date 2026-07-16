@@ -9,6 +9,7 @@ export interface IUser extends Document {
   password: string;
   role: UserRole;
   institution: mongoose.Types.ObjectId;
+  department?: mongoose.Types.ObjectId;
   refreshTokenVersion: number;
   isActive: boolean;
   lastLoginAt?: Date;
@@ -26,6 +27,7 @@ const userSchema = new Schema<IUser>(
       trim: true,
       match: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "Invalid email format"],
     },
+    department: { type: Schema.Types.ObjectId, ref: "Department" },
     password: { type: String, required: true, minlength: 8, select: false },
     role: {
       type: String,

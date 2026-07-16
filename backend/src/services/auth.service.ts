@@ -30,6 +30,13 @@ export const registerUser = async (input: RegisterInput) => {
     throw new AppError("Program is required for student registration", 400);
   }
 
+  if (role === "instructor" && !input.department) {
+    throw new AppError(
+      "Department is required for instructor registration",
+      400,
+    );
+  }
+
   if (input.program) {
     const program = await Program.findById(input.program);
     if (!program || !program.isActive) {
@@ -43,6 +50,7 @@ export const registerUser = async (input: RegisterInput) => {
     password: input.password,
     institution: input.institution,
     role,
+    ...(input.department ? { department: input.department } : {}),
   });
 
   if (role === "student") {

@@ -5,6 +5,7 @@ export interface User {
   name: string;
   email: string;
   institution: string;
+  department?: string;
   program?: string;
   currentYear?: number;
   currentSemester?: number;
@@ -16,6 +17,7 @@ export interface RegisterPayload {
   email: string;
   password: string;
   institution: string;
+  department?: string;
   program?: string;
   currentYear?: number;
   currentSemester?: number;

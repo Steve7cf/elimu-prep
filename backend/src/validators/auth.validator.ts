@@ -9,6 +9,10 @@ export const registerSchema = z
     password: z.string().min(8).max(72),
     institution: z.string().regex(objectIdRegex, "Invalid institution id"),
     program: z.string().regex(objectIdRegex, "Invalid program id").optional(),
+    department: z
+      .string()
+      .regex(objectIdRegex, "Invalid department id")
+      .optional(),
     currentYear: z.number().int().min(1).max(7).optional(),
     currentSemester: z.number().int().min(1).max(2).optional(),
     role: z.enum(["student", "instructor"]).optional(),
@@ -16,6 +20,10 @@ export const registerSchema = z
   .refine((data) => (data.role ?? "student") !== "student" || !!data.program, {
     message: "Program is required for student registration",
     path: ["program"],
+  })
+  .refine((data) => data.role !== "instructor" || !!data.department, {
+    message: "Department is required for instructor registration",
+    path: ["department"],
   });
 
 export const loginSchema = z.object({
