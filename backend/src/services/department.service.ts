@@ -33,7 +33,7 @@ export const listDepartments = async (facultyId: string) => {
 };
 
 export const getDepartmentById = async (id: string) => {
-  const department = await Department.findById(id);
+  const department = await Department.findById(id).populate("faculty");
   if (!department) {
     throw new AppError("Department not found", 404);
   }

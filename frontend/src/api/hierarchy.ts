@@ -53,6 +53,48 @@ export async function listPrograms(
   return data.programs.map(mapProgram);
 }
 
+export async function getDepartment(
+  departmentId: string,
+): Promise<Omit<Department, "faculty"> & { faculty: Faculty }> {
+  const { data } = await api.get<{
+    department: RawDepartment & { faculty: RawFaculty };
+  }>(`/departments/${departmentId}`);
+  return {
+    ...mapDepartment(data.department),
+    faculty: mapFaculty(data.department.faculty),
+  };
+}
+
+export async function getProgram(
+  programId: string,
+): Promise<
+  Omit<Program, "department"> & {
+    department: Omit<Department, "faculty"> & { faculty: Faculty };
+  }
+> {
+  const { data } = await api.get<{
+    program: RawProgram & {
+      department: RawDepartment & { faculty: RawFaculty };
+    };
+  }>(`/programs/${programId}`);
+  return {
+    ...mapProgram(data.program),
+    department: {
+      ...mapDepartment(data.program.department),
+      faculty: mapFaculty(data.program.department.faculty),
+    },
+  };
+}
+
+export async function getInstitutionName(
+  institutionId: string,
+): Promise<string> {
+  const institutions = await listInstitutions();
+  return (
+    institutions.find((i) => i.id === institutionId)?.shortName ?? "Unknown"
+  );
+}
+
 export async function createFaculty(payload: {
   name: string;
   code: string;

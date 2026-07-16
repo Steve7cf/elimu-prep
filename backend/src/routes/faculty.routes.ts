@@ -15,7 +15,7 @@ router.get("/:id", facultyController.getFaculty);
 router.use(protect);
 router.post(
   "/",
-  restrictTo("instructor", "admin"),
+  restrictTo("admin"),
   validate(createFacultySchema),
   facultyController.createFaculty,
 );

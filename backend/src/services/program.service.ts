@@ -39,7 +39,10 @@ export const listPrograms = async (departmentId: string, level?: string) => {
 };
 
 export const getProgramById = async (id: string) => {
-  const program = await Program.findById(id);
+  const program = await Program.findById(id).populate({
+    path: "department",
+    populate: { path: "faculty" },
+  });
   if (!program) {
     throw new AppError("Program not found", 404);
   }
